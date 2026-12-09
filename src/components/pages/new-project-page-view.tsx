@@ -1,0 +1,308 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { BrandHeader } from "@/components/shared/brand-header";
+import {
+  CheckGlyph,
+  LeftArrowGlyph,
+  RightArrowGlyph,
+  UpRightArrowGlyph,
+} from "@/components/shared/glyphs";
+import { cn } from "@/lib/utils";
+
+const PROJECT_TYPES = [
+  "Landing Page",
+  "Web App",
+  "Portfolio",
+  "Prototype",
+] as const;
+
+export default function NewProjectPage() {
+  const router = useRouter();
+  const [url, setUrl] = useState("https://lumen-bank.vercel.app");
+  const [title, setTitle] = useState("Lumen Banking Redesign");
+  const [focus, setFocus] = useState(
+    "Check out the onboarding flow and mobile layout"
+  );
+  const [projectType, setProjectType] =
+    useState<(typeof PROJECT_TYPES)[number]>("Web App");
+  const [unreachable, setUnreachable] = useState(false);
+
+  const isUrlValid =
+    url.trim().startsWith("http://") || url.trim().startsWith("https://");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isUrlValid || url.includes("broken") || url.includes("unreachable")) {
+      setUnreachable(true);
+      return;
+    }
+    router.push("/projects/lumen-banking/ready");
+  };
+
+  if (unreachable) {
+    return (
+      <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
+        <BrandHeader rightLabel="PROJECT SETUP" />
+
+        <main className="mx-auto max-w-[680px] px-6 py-10 sm:py-14">
+          <button
+            type="button"
+            onClick={() => setUnreachable(false)}
+            className="inline-flex items-center gap-2 text-[13px] font-medium leading-[1.45] text-[#4a515c] hover:text-[#0e1116] cursor-pointer"
+          >
+            <LeftArrowGlyph />
+            <span>Back to project setup</span>
+          </button>
+
+          <div className="mt-6 rounded-[8px] bg-[#fbe7e2] p-3">
+            <p className="text-[11px] font-semibold leading-[1.45] text-[#be3a22]">
+              LINK CHECK FAILED
+            </p>
+          </div>
+
+          <h1 className="mt-6 text-[36px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[46px]">
+            Let&rsquo;s get your
+            <br />
+            project reachable.
+          </h1>
+
+          <p className="mt-5 text-[15px] font-normal leading-[1.45] text-[#4a515c] sm:text-[16px]">
+            I couldn&rsquo;t reach this link. Your project title, focus and
+            other details are still saved here.
+          </p>
+
+          <div className="mt-6 rounded-[16px] bg-white p-6 space-y-4">
+            <div className="space-y-2">
+              <label
+                htmlFor="recovery-url"
+                className="block text-[13px] font-semibold text-[#0e1116]"
+              >
+                Project URL
+              </label>
+              <input
+                id="recovery-url"
+                type="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                className="w-full rounded-[8px] border border-[#be3a22] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116] focus:outline-none"
+              />
+            </div>
+
+            <p className="text-[13px] font-medium leading-[1.45] text-[#be3a22]">
+              Connection failed. Check the address or try again in a moment.
+            </p>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button
+                type="button"
+                variant="accent"
+                onClick={() => {
+                  if (isUrlValid && !url.includes("broken") && !url.includes("unreachable")) {
+                    setUnreachable(false);
+                    router.push("/projects/lumen-banking/ready");
+                  }
+                }}
+                className="flex-1"
+              >
+                Check link again
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setUnreachable(false)}
+                className="flex-1"
+              >
+                Edit project details
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-[16px] bg-white p-6 space-y-4">
+            <h2 className="text-[18px] font-semibold leading-[1.45] text-[#0e1116]">
+              Before you try again
+            </h2>
+            <ol className="space-y-1.5 text-[14px] font-normal leading-[1.45] text-[#4a515c]">
+              <li>01&nbsp;&nbsp;Check for a typo in the address.</li>
+              <li>02&nbsp;&nbsp;Make sure the deployment is live.</li>
+              <li>03&nbsp;&nbsp;Remove a login or password requirement.</li>
+            </ol>
+          </div>
+
+          <p className="mt-6 text-[13px] font-normal leading-[1.45] text-[#4a515c]">
+            Can&rsquo;t embed, but still reachable? Reviewers can open the
+            project in a new tab. A broken link needs fixing first.
+          </p>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
+      <BrandHeader borderBottom={false} />
+
+      <main className="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-6 pb-16 pt-4 sm:px-10 lg:min-h-[calc(100vh-104px)] lg:grid-cols-[1fr_510px] lg:items-center lg:gap-16 lg:pl-16 lg:pr-[73px]">
+        <div className="flex flex-col lg:min-h-[675px] lg:pt-[80px] lg:pb-[32px]">
+          <div>
+            <p className="text-[11px] font-semibold leading-[1.35] text-[#4a515c]">
+              01 / ADD PROJECT
+            </p>
+            <h1 className="mt-5 text-[38px] font-semibold leading-[1.15] text-[#0e1116] sm:text-[55px] lg:mt-[27px] lg:leading-[1.35]">
+              Add a live project.
+            </h1>
+            <p className="mt-5 text-[16px] font-normal leading-[1.35] text-[#4a515c] sm:text-[18px] lg:mt-[33px]">
+              One review link. Five project ratings.
+              <br />
+              Clear counts and round comparisons.
+            </p>
+          </div>
+
+          <div className="mt-12 flex items-center gap-6 sm:justify-start sm:gap-16 lg:mt-auto lg:gap-[84px] lg:pl-1">
+            <div className="sm:w-[330px]">
+              <p className="text-[11px] font-semibold leading-[1.35] text-[#4a515c]">
+                YOUR NEXT STEP
+              </p>
+              <p className="mt-2.5 text-[14px] font-normal leading-[1.35] text-[#0e1116] lg:mt-[14px]">
+                Share the link with your reviewers.
+                <br />
+                They rate five areas and can add a note.
+              </p>
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-flex items-center justify-center text-[#0e1116] lg:-mt-2"
+            >
+              <UpRightArrowGlyph className="size-[52px] lg:size-[58px]" />
+            </span>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-[16px] bg-white px-6 pb-6 pt-8 sm:px-6 sm:pt-10 sm:pb-7"
+        >
+          <h2 className="text-[25px] font-semibold leading-[1.35] text-[#0e1116]">
+            New project
+          </h2>
+          <p className="mt-1.5 text-[13px] font-normal leading-[1.35] text-[#4a515c]">
+            Paste a live link. We&rsquo;ll check the rest.
+          </p>
+
+          <div className="mt-7 space-y-6">
+            <div>
+              <label
+                htmlFor="project-url"
+                className="block text-[12px] font-semibold leading-[1.35] text-[#0e1116]"
+              >
+                Project URL
+              </label>
+              <input
+                id="project-url"
+                type="url"
+                required
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+              />
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                {["Reachable", "Embeds inline", "Preview found"].map(
+                  (badge) => (
+                    <span
+                      key={badge}
+                      className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#dff3ea] px-2.5 py-1 text-[12px] font-medium leading-[1.35] text-[#0f7b55]"
+                    >
+                      <CheckGlyph className="size-[10px]" />
+                      <span>{badge}</span>
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="project-title"
+                className="block text-[12px] font-semibold leading-[1.35] text-[#0e1116]"
+              >
+                Project title
+              </label>
+              <input
+                id="project-title"
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="project-focus"
+                className="block text-[12px] font-semibold leading-[1.35] text-[#0e1116]"
+              >
+                What should viewers focus on?&nbsp;&nbsp;&middot;&nbsp;&nbsp;Optional
+              </label>
+              <input
+                id="project-focus"
+                type="text"
+                value={focus}
+                onChange={(e) => setFocus(e.target.value)}
+                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+              />
+            </div>
+
+            <div>
+              <p className="text-[12px] font-semibold leading-[1.35] text-[#0e1116]">
+                Project type
+              </p>
+              <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {PROJECT_TYPES.map((type) => {
+                  const active = projectType === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setProjectType(type)}
+                      className={cn(
+                        "h-[34px] rounded-[8px] px-2.5 text-left text-[11px] leading-[1.35] text-[#0e1116] transition-colors cursor-pointer",
+                        active
+                          ? "bg-[#e7dffa] font-semibold"
+                          : "bg-[#f5f4f0] font-normal hover:bg-[#efede7]"
+                      )}
+                    >
+                      {type}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-9 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Button variant="outline" asChild className="h-[46px] sm:w-[112px]">
+              <Link href="/projects">Cancel</Link>
+            </Button>
+            <Button
+              type="submit"
+              variant="accent"
+              className="h-[46px] gap-2 sm:w-[225px]"
+            >
+              <span>Generate link</span>
+              <RightArrowGlyph />
+            </Button>
+          </div>
+
+          <p className="mt-5 text-center text-[10px] font-normal leading-[1.35] text-[#4a515c]">
+            Your project remains yours. No code changes needed.
+          </p>
+        </form>
+      </main>
+    </div>
+  );
+}

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Check, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceShell } from "@/components/shared/workspace-shell";
+import { BrandHeader } from "@/components/shared/brand-header";
+import { ImpressionLogo } from "@/components/shared/impression-logo";
 import {
   HorizontalSlidersGlyph,
   LeftArrowGlyph,
@@ -25,18 +27,23 @@ type NoteFilter = "All" | "Mobile" | "Desktop" | "Below 4★";
 
 function ProjectAnalyticsContent({
   params,
+  initialState,
 }: {
   params: Promise<{ id: string }>;
+  initialState?: AnalyticsState;
 }) {
   const { id } = use(params);
   const project = getProjectByIdOrSlug(id);
 
   const viewMode: AnalyticsState =
-    project.totalImpressions === 0
+    initialState ??
+    (id === "no-impressions"
       ? "empty"
-      : project.totalImpressions < 10
-        ? "early"
-        : "full";
+      : project.totalImpressions === 0
+        ? "empty"
+        : project.totalImpressions < 10
+          ? "early"
+          : "full");
 
   const [selectedRound, setSelectedRound] = useState("v2");
   const [noteFilter, setNoteFilter] = useState<NoteFilter>("All");
@@ -93,6 +100,364 @@ function ProjectAnalyticsContent({
       </Link>
     </div>
   );
+
+  if (viewMode === "empty" || viewMode === "early") {
+    return (
+      <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
+        {viewMode === "empty" ? (
+          <BrandHeader
+            showWorkspaceLinks
+            surface="white"
+            borderBottom={false}
+            fullWidthEdge
+          />
+        ) : (
+          <header className="w-full bg-white">
+            <div className="mx-auto flex w-full items-center justify-between gap-6 px-6 py-6 sm:px-10 lg:px-10 lg:py-10">
+              <ImpressionLogo href="/" compact className="md:hidden" />
+              <ImpressionLogo href="/" className="hidden md:inline-flex" />
+
+              <div className="flex items-center gap-3 text-[12px] font-medium leading-[1.45] text-[#4a515c] sm:text-[13px]">
+                <Link href="/projects" className="hover:text-[#0e1116]">
+                  Projects
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span>Lumen Banking Redesign</span>
+              </div>
+            </div>
+          </header>
+        )}
+
+        <main className="mx-auto w-full max-w-[1160px] px-6 xl:px-0 pb-12 pt-10 space-y-6">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium leading-[1.45] text-[#4a515c] hover:text-[#0e1116]"
+          >
+            <LeftArrowGlyph className="size-[10px]" />
+            <span>All projects</span>
+          </Link>
+
+          <div className="space-y-2">
+            <h1 className="text-[32px] font-semibold leading-[1.1] text-[#0e1116] lg:text-[40px]">
+              Lumen Banking Redesign
+            </h1>
+            <p className="text-[14px] font-normal leading-[1.45] text-[#4a515c]">
+              lumen-bank.vercel.app &middot; Web app
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex h-[48px] items-center justify-center rounded-[10px] border border-[#e4e2db] bg-[#0e1116] text-[14px] font-semibold text-white">
+              Analytics
+            </div>
+            <Button variant="outline" asChild className="h-[48px]">
+              <Link href={`/projects/${project.id}/settings`}>
+                Project settings
+              </Link>
+            </Button>
+          </div>
+
+          {viewMode === "empty" ? (
+            <>
+              <div className="flex items-center justify-between rounded-[10px] bg-white p-4">
+                <span className="text-[14px] font-semibold text-[#0e1116]">
+                  Round 01 &middot; Current
+                </span>
+                <span className="text-[13px] font-medium text-[#0f7b55]">
+                  Collecting impressions
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr_1fr]">
+                <div className="rounded-[14px] bg-[#0e1116] p-6 text-white space-y-4">
+                  <p className="text-[11px] font-semibold text-white">
+                    OVERALL IMPRESSION
+                  </p>
+                  <p className="text-[52px] font-semibold leading-[1.1] lg:text-[64px]">
+                    &mdash; / 5
+                  </p>
+                  <p className="text-[14px] text-white">No ratings yet</p>
+                </div>
+
+                <div className="rounded-[14px] bg-white p-5 space-y-4">
+                  <p className="text-[11px] font-semibold text-[#4a515c]">
+                    TOTAL IMPRESSIONS
+                  </p>
+                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                    0
+                  </p>
+                  <p className="text-[12px] text-[#4a515c]">
+                    Included in this round
+                  </p>
+                </div>
+
+                <div className="rounded-[14px] bg-white p-5 space-y-4">
+                  <p className="text-[11px] font-semibold text-[#4a515c]">
+                    VERIFIED
+                  </p>
+                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                    0
+                  </p>
+                  <p className="text-[12px] text-[#4a515c]">
+                    Subset of total
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-[14px] bg-white p-6 space-y-4">
+                <h2 className="text-[26px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[30px]">
+                  Your project is ready.
+                  <br />
+                  Your first impression is next.
+                </h2>
+                <p className="text-[15px] text-[#4a515c]">
+                  Invite people to explore the project and rate five areas. Zero
+                  responses is not a zero score.
+                </p>
+                <div className="rounded-[8px] bg-[#f5f4f0] p-3.5 text-[13px] font-medium text-[#0e1116]">
+                  Review link for Lumen Banking Redesign
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    type="button"
+                    variant="accent"
+                    onClick={() =>
+                      handleCopy(
+                        "empty-copy",
+                        `${typeof window !== "undefined" ? window.location.origin : ""}/review/${project.slug}/bridge`
+                      )
+                    }
+                    className="h-[48px] flex-1"
+                  >
+                    {copiedKey === "empty-copy"
+                      ? "Copied review link"
+                      : "Copy review link"}
+                  </Button>
+                  <Button variant="outline" asChild className="h-[48px] flex-1">
+                    <Link href={`/review/${project.slug}`}>
+                      Open review page
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_330px] lg:items-start">
+                <div className="rounded-[14px] bg-white p-6 space-y-4">
+                  <h2 className="text-[22px] font-semibold text-[#0e1116] lg:text-[24px]">
+                    The ratings behind the average
+                  </h2>
+                  {LUMEN_PILLARS.map((pillar) => (
+                    <div key={pillar.label} className="space-y-2">
+                      <div className="flex justify-between text-[14px]">
+                        <span className="font-medium text-[#0e1116]">
+                          {pillar.label}
+                        </span>
+                        <span className="font-semibold text-[#0e1116]">
+                          &mdash; / 5
+                        </span>
+                      </div>
+                      <div className="h-[6px] w-full rounded-[3px] bg-[#efede7]" />
+                    </div>
+                  ))}
+                  <p className="pt-2 text-[12px] text-[#4a515c]">
+                    Scores appear after the first submission. No charts or
+                    comparisons are shown before then.
+                  </p>
+                </div>
+
+                <div className="flex flex-col justify-between gap-6 rounded-[14px] bg-[#e7dffa] p-6 lg:h-[316px]">
+                  <div>
+                    <p className="text-[11px] font-semibold text-[#4a515c]">
+                      AUTOMATED / SEPARATE FROM PEOPLE
+                    </p>
+                    <p className="mt-4 text-[30px] font-semibold leading-[1.1] text-[#0e1116]">
+                      {speedRan ? "92 / 100" : "Not tested"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h3 className="text-[18px] font-semibold text-[#0e1116]">
+                      Automated speed
+                    </h3>
+                    <p className="mt-2 text-[14px] leading-[1.45] text-[#4a515c]">
+                      Run a test to measure speed separately. It will not create
+                      a human impression.
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setSpeedRan(true)}
+                    className="h-[48px] w-full"
+                  >
+                    {speedRan ? "Run speed test again" : "Run speed test"}
+                  </Button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between rounded-[10px] bg-white p-4">
+                <span className="text-[14px] font-semibold text-[#0e1116]">
+                  Round 02 &middot; Current
+                </span>
+                <span className="text-[13px] font-medium text-[#0f7b55]">
+                  Collecting impressions
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[432px_1fr_1fr]">
+                <div className="rounded-[14px] bg-[#0e1116] p-6 text-white space-y-4 lg:h-[145px]">
+                  <p className="text-[11px] font-semibold text-white">
+                    EARLY AVERAGE / NOT A CONCLUSION
+                  </p>
+                  <p className="text-[36px] font-semibold leading-[1.1]">
+                    3.9 / 5
+                  </p>
+                  <p className="text-[14px] text-white">Based on 7 impressions</p>
+                </div>
+
+                <div className="rounded-[14px] bg-white p-5 space-y-4">
+                  <p className="text-[11px] font-semibold text-[#4a515c]">
+                    TOTAL IMPRESSIONS
+                  </p>
+                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                    7
+                  </p>
+                  <p className="text-[12px] text-[#4a515c]">
+                    Included in this round
+                  </p>
+                </div>
+
+                <div className="rounded-[14px] bg-white p-5 space-y-4">
+                  <p className="text-[11px] font-semibold text-[#4a515c]">
+                    VERIFIED
+                  </p>
+                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                    4
+                  </p>
+                  <p className="text-[12px] text-[#4a515c]">Subset of total</p>
+                </div>
+              </div>
+
+              <div className="rounded-[14px] bg-white p-6 space-y-4">
+                <h2 className="text-[22px] font-semibold text-[#0e1116]">
+                  A first look, not a conclusion.
+                </h2>
+                <p className="text-[15px] text-[#0e1116]">
+                  7 of 10 impressions &middot; Invite 3 more reviewers to unlock
+                  summary quotes.
+                </p>
+
+                <div className="grid grid-cols-10 gap-1.5">
+                  {Array.from({ length: 10 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className={cn(
+                        "h-[6px] rounded-[3px]",
+                        index < 7 ? "bg-[#4a515c]" : "bg-[#efede7]"
+                      )}
+                    />
+                  ))}
+                </div>
+
+                <p className="text-[13px] text-[#4a515c]">
+                  Small samples can shift quickly. Round and device comparisons
+                  stay hidden until both samples have at least 10.
+                </p>
+
+                <Button
+                  type="button"
+                  variant="accent"
+                  onClick={() =>
+                    handleCopy(
+                      "early-copy",
+                      `${typeof window !== "undefined" ? window.location.origin : ""}/review/${project.slug}/bridge`
+                    )
+                  }
+                  className="h-[48px] w-full"
+                >
+                  {copiedKey === "early-copy"
+                    ? "Copied review link"
+                    : "Copy review link"}
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_330px]">
+                <div className="rounded-[14px] bg-white p-6 space-y-4">
+                  <h2 className="text-[22px] font-semibold text-[#0e1116] lg:text-[24px]">
+                    The ratings behind the average
+                  </h2>
+                  {[
+                    { label: "UI", score: 4.1 },
+                    { label: "UX", score: 3.8 },
+                    { label: "Functionality", score: 4.0 },
+                    { label: "Responsiveness", score: 3.6 },
+                  ].map((item) => (
+                    <div key={item.label} className="space-y-2">
+                      <div className="flex justify-between text-[14px]">
+                        <span className="font-medium text-[#0e1116]">
+                          {item.label}
+                        </span>
+                        <span className="font-semibold text-[#0e1116]">
+                          {item.score.toFixed(1)} / 5
+                        </span>
+                      </div>
+                      <div className="h-[6px] w-full overflow-hidden rounded-[3px] bg-[#efede7]">
+                        <div
+                          className="h-full rounded-[3px] bg-[#0e1116]"
+                          style={{ width: `${(item.score / 5) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  <p className="pt-2 text-[12px] text-[#4a515c]">
+                    Each average uses 7 impressions. No strong-signal label yet.
+                  </p>
+                </div>
+
+                <div className="flex flex-col justify-between gap-6 rounded-[14px] bg-[#e7dffa] p-6">
+                  <div>
+                    <p className="text-[11px] font-semibold text-[#4a515c]">
+                      AUTOMATED / SEPARATE FROM PEOPLE
+                    </p>
+                    <p className="mt-4 text-[30px] font-semibold leading-[1.1] text-[#0e1116]">
+                      92 / 100
+                    </p>
+                  </div>
+
+                  <div>
+                    <h3 className="text-[18px] font-semibold text-[#0e1116]">
+                      Automated speed
+                    </h3>
+                    <p className="mt-2 text-[14px] leading-[1.45] text-[#4a515c]">
+                      Desktop test &middot; 18 Jun 2026. Not part of the overall
+                      human rating.
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setSpeedRan(true)}
+                    className="h-[48px] w-full"
+                  >
+                    {speedRan ? "Speed test queued" : "Run speed test again"}
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+
+          <p className="text-[12px] text-[#4a515c]">
+            Verified = signed in with Google, not an endorsement. Repeat
+            submissions update one entry per reviewer per round.
+          </p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <WorkspaceShell activeNav="insights" mobileHeader={mobileHeader}>
@@ -191,331 +556,6 @@ function ProjectAnalyticsContent({
             </span>
           )}
         </div>
-
-        {viewMode === "empty" && (
-          <div className="mt-6 space-y-6">
-            <div className="hidden lg:grid grid-cols-2 gap-3">
-              <div className="flex h-[44px] items-center justify-center rounded-[10px] bg-[#0e1116] text-[13px] font-semibold text-white">
-                Analytics
-              </div>
-              <Button variant="outline" asChild className="h-[44px]">
-                <Link href={`/projects/${project.id}/settings`}>
-                  Project settings
-                </Link>
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-between rounded-[10px] bg-white p-4">
-              <span className="text-[14px] font-semibold text-[#0e1116]">
-                Round 01 &middot; Current
-              </span>
-              <span className="text-[13px] font-medium text-[#0f7b55]">
-                Collecting impressions
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr_1fr]">
-              <div className="rounded-[14px] bg-[#0e1116] p-6 text-white">
-                <p className="text-[11px] font-semibold text-white">
-                  OVERALL IMPRESSION
-                </p>
-                <p className="mt-3 text-[52px] font-semibold leading-[1.1] lg:text-[64px]">
-                  &mdash; / 5
-                </p>
-                <p className="mt-3 text-[14px] text-white">No ratings yet</p>
-              </div>
-
-              <div className="rounded-[14px] bg-white p-5">
-                <p className="text-[11px] font-semibold text-[#4a515c]">
-                  TOTAL IMPRESSIONS
-                </p>
-                <p className="mt-4 text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                  0
-                </p>
-                <p className="mt-4 text-[12px] text-[#4a515c]">
-                  Included in this round
-                </p>
-              </div>
-
-              <div className="rounded-[14px] bg-white p-5">
-                <p className="text-[11px] font-semibold text-[#4a515c]">
-                  VERIFIED
-                </p>
-                <p className="mt-4 text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                  0
-                </p>
-                <p className="mt-4 text-[12px] text-[#4a515c]">
-                  Subset of total
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-[14px] bg-white p-6 space-y-4">
-              <h2 className="text-[26px] font-semibold leading-[1.15] text-[#0e1116] sm:text-[30px]">
-                Your project is ready.
-                <br />
-                Your first impression is next.
-              </h2>
-              <p className="text-[15px] text-[#4a515c]">
-                Invite people to explore the project and rate five areas. Zero
-                responses is not a zero score.
-              </p>
-              <div className="rounded-[8px] bg-[#f5f4f0] p-3.5 text-[13px] font-medium text-[#0e1116]">
-                Review link for {project.name}
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button
-                  type="button"
-                  variant="accent"
-                  onClick={() =>
-                    handleCopy(
-                      "empty-copy",
-                      `${typeof window !== "undefined" ? window.location.origin : ""}/review/${project.slug}/bridge`
-                    )
-                  }
-                  className="h-[48px] flex-1"
-                >
-                  {copiedKey === "empty-copy"
-                    ? "Copied review link"
-                    : "Copy review link"}
-                </Button>
-                <Button variant="outline" asChild className="h-[48px] flex-1">
-                  <Link href={`/review/${project.slug}`}>Open review page</Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_330px]">
-              <div className="rounded-[14px] bg-white p-6 space-y-4">
-                <h2 className="text-[22px] font-semibold text-[#0e1116]">
-                  The ratings behind the average
-                </h2>
-                {LUMEN_PILLARS.map((pillar) => (
-                  <div key={pillar.label} className="space-y-2">
-                    <div className="flex justify-between text-[14px]">
-                      <span className="font-medium text-[#0e1116]">
-                        {pillar.label}
-                      </span>
-                      <span className="font-semibold text-[#0e1116]">
-                        &mdash; / 5
-                      </span>
-                    </div>
-                    <div className="h-[6px] w-full rounded-[3px] bg-[#efede7]" />
-                  </div>
-                ))}
-                <p className="pt-2 text-[12px] text-[#4a515c]">
-                  Scores appear after the first submission. No charts or
-                  comparisons are shown before then.
-                </p>
-              </div>
-
-              <div className="flex flex-col justify-between gap-6 rounded-[14px] bg-[#e7dffa] p-6">
-                <div>
-                  <p className="text-[11px] font-semibold text-[#4a515c]">
-                    AUTOMATED / SEPARATE FROM PEOPLE
-                  </p>
-                  <p className="mt-4 text-[30px] font-semibold leading-[1.1] text-[#0e1116]">
-                    {speedRan ? "92 / 100" : "Not tested"}
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="text-[18px] font-semibold text-[#0e1116]">
-                    Automated speed
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-[1.45] text-[#4a515c]">
-                    Run a test to measure speed separately. It will not create a
-                    human impression.
-                  </p>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setSpeedRan(true)}
-                  className="h-[48px] w-full"
-                >
-                  {speedRan ? "Run speed test again" : "Run speed test"}
-                </Button>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-[#4a515c]">
-              Verified = signed in with Google, not an endorsement. Repeat
-              submissions update one entry per reviewer per round.
-            </p>
-          </div>
-        )}
-
-        {viewMode === "early" && (
-          <div className="mt-6 space-y-6">
-            <div className="hidden lg:grid grid-cols-2 gap-3">
-              <div className="flex h-[44px] items-center justify-center rounded-[10px] bg-[#0e1116] text-[13px] font-semibold text-white">
-                Analytics
-              </div>
-              <Button variant="outline" asChild className="h-[44px]">
-                <Link href={`/projects/${project.id}/settings`}>
-                  Project settings
-                </Link>
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-between rounded-[10px] bg-white p-4">
-              <span className="text-[14px] font-semibold text-[#0e1116]">
-                Round 02 &middot; Current
-              </span>
-              <span className="text-[13px] font-medium text-[#0f7b55]">
-                Collecting impressions
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[432px_1fr_1fr]">
-              <div className="rounded-[14px] bg-[#0e1116] p-6 text-white space-y-3">
-                <p className="text-[11px] font-semibold text-white">
-                  EARLY AVERAGE / NOT A CONCLUSION
-                </p>
-                <p className="text-[36px] font-semibold leading-[1.1]">
-                  3.9 / 5
-                </p>
-                <p className="text-[14px] text-white">Based on 7 impressions</p>
-              </div>
-
-              <div className="rounded-[14px] bg-white p-5 space-y-3">
-                <p className="text-[11px] font-semibold text-[#4a515c]">
-                  TOTAL IMPRESSIONS
-                </p>
-                <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                  7
-                </p>
-                <p className="text-[12px] text-[#4a515c]">
-                  Included in this round
-                </p>
-              </div>
-
-              <div className="rounded-[14px] bg-white p-5 space-y-3">
-                <p className="text-[11px] font-semibold text-[#4a515c]">
-                  VERIFIED
-                </p>
-                <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                  4
-                </p>
-                <p className="text-[12px] text-[#4a515c]">Subset of total</p>
-              </div>
-            </div>
-
-            <div className="rounded-[14px] bg-white p-6 space-y-4">
-              <h2 className="text-[22px] font-semibold text-[#0e1116]">
-                A first look, not a conclusion.
-              </h2>
-              <p className="text-[15px] text-[#0e1116]">
-                7 of 10 impressions &middot; Invite 3 more reviewers to unlock
-                summary quotes.
-              </p>
-
-              <div className="grid grid-cols-10 gap-1.5">
-                {Array.from({ length: 10 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className={cn(
-                      "h-[6px] rounded-[3px]",
-                      index < 7 ? "bg-[#4a515c]" : "bg-[#efede7]"
-                    )}
-                  />
-                ))}
-              </div>
-
-              <p className="text-[13px] text-[#4a515c]">
-                Small samples can shift quickly. Round and device comparisons
-                stay hidden until both samples have at least 10.
-              </p>
-
-              <Button
-                type="button"
-                variant="accent"
-                onClick={() =>
-                  handleCopy(
-                    "early-copy",
-                    `${typeof window !== "undefined" ? window.location.origin : ""}/review/${project.slug}/bridge`
-                  )
-                }
-                className="h-[48px] w-full"
-              >
-                {copiedKey === "early-copy"
-                  ? "Copied review link"
-                  : "Copy review link"}
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_330px]">
-              <div className="rounded-[14px] bg-white p-6 space-y-4">
-                <h2 className="text-[22px] font-semibold text-[#0e1116]">
-                  The ratings behind the average
-                </h2>
-                {[
-                  { label: "UI", score: 4.1 },
-                  { label: "UX", score: 3.8 },
-                  { label: "Functionality", score: 4.0 },
-                  { label: "Responsiveness", score: 3.6 },
-                ].map((item) => (
-                  <div key={item.label} className="space-y-2">
-                    <div className="flex justify-between text-[14px]">
-                      <span className="font-medium text-[#0e1116]">
-                        {item.label}
-                      </span>
-                      <span className="font-semibold text-[#0e1116]">
-                        {item.score.toFixed(1)} / 5
-                      </span>
-                    </div>
-                    <div className="h-[6px] w-full overflow-hidden rounded-[3px] bg-[#efede7]">
-                      <div
-                        className="h-full rounded-[3px] bg-[#0e1116]"
-                        style={{ width: `${(item.score / 5) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-                <p className="pt-2 text-[12px] text-[#4a515c]">
-                  Each average uses 7 impressions. No strong-signal label yet.
-                </p>
-              </div>
-
-              <div className="flex flex-col justify-between gap-6 rounded-[14px] bg-[#e7dffa] p-6">
-                <div>
-                  <p className="text-[11px] font-semibold text-[#4a515c]">
-                    AUTOMATED / SEPARATE FROM PEOPLE
-                  </p>
-                  <p className="mt-4 text-[30px] font-semibold leading-[1.1] text-[#0e1116]">
-                    92 / 100
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="text-[18px] font-semibold text-[#0e1116]">
-                    Automated speed
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-[1.45] text-[#4a515c]">
-                    Desktop test &middot; 18 Jun 2026. Not part of the overall
-                    human rating.
-                  </p>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setSpeedRan(true)}
-                  className="h-[48px] w-full"
-                >
-                  {speedRan ? "Speed test queued" : "Run speed test again"}
-                </Button>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-[#4a515c]">
-              Verified = signed in with Google, not an endorsement. Repeat
-              submissions update one entry per reviewer per round.
-            </p>
-          </div>
-        )}
 
         {viewMode === "full" && (
           <div className="mt-5 lg:mt-[30px] space-y-8">
@@ -1042,14 +1082,24 @@ function ProjectAnalyticsContent({
   );
 }
 
+export function ProjectAnalyticsPageView({
+  params,
+  initialState,
+}: {
+  params: Promise<{ id: string }>;
+  initialState?: AnalyticsState;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f5f4f0]" />}>
+      <ProjectAnalyticsContent params={params} initialState={initialState} />
+    </Suspense>
+  );
+}
+
 export default function ProjectAnalyticsPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f5f4f0]" />}>
-      <ProjectAnalyticsContent params={params} />
-    </Suspense>
-  );
+  return <ProjectAnalyticsPageView params={params} />;
 }

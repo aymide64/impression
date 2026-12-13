@@ -14,9 +14,9 @@ async function ReviewUnavailableContent({
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
-      <BrandHeader rightLabel="PROJECT REVIEW" />
+      <BrandHeader rightLabel="PROJECT REVIEW" fullWidthEdge />
 
-      <main className="mx-auto max-w-[680px] px-6 py-10 sm:py-14 space-y-6">
+      <main className="mx-auto max-w-[680px] px-6 py-10 sm:px-0 sm:pt-[56px] sm:pb-[64px] space-y-6">
         <p className="text-[13px] font-medium leading-[1.45] text-[#4a515c]">
           {project.name} &middot; Round 02
         </p>
@@ -39,14 +39,12 @@ async function ReviewUnavailableContent({
         </p>
 
         <div className="rounded-[16px] bg-white p-6 space-y-4">
-          <div>
-            <h2 className="text-[20px] font-semibold leading-[1.45] text-[#0e1116]">
-              {project.name}
-            </h2>
-            <p className="text-[14px] font-normal leading-[1.45] text-[#4a515c]">
-              {project.domain} &middot; Round 02
-            </p>
-          </div>
+          <h2 className="text-[20px] font-semibold leading-[1.45] text-[#0e1116]">
+            {project.name}
+          </h2>
+          <p className="text-[14px] font-normal leading-[1.45] text-[#4a515c]">
+            {project.domain} &middot; Round 02
+          </p>
 
           <div className="rounded-[8px] bg-[#fbe7e2] p-4 space-y-1.5">
             <p className="text-[15px] font-semibold leading-[1.45] text-[#be3a22]">

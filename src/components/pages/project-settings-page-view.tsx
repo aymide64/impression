@@ -45,9 +45,14 @@ function ProjectSettingsContent({
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
-      <BrandHeader showWorkspaceLinks surface="white" borderBottom={false} />
+      <BrandHeader
+        showWorkspaceLinks
+        surface="white"
+        borderBottom={false}
+        fullWidthEdge
+      />
 
-      <main className="mx-auto max-w-[1088px] px-6 py-10 space-y-6">
+      <main className="mx-auto max-w-[1088px] px-6 xl:px-0 pt-[40px] pb-[48px] space-y-6">
         <Link
           href={`/projects/${project.id}/analytics`}
           className="inline-flex items-center gap-2 text-[13px] font-medium leading-[1.45] text-[#4a515c] hover:text-[#0e1116]"
@@ -56,14 +61,12 @@ function ProjectSettingsContent({
           <span>{project.name} / Analytics</span>
         </Link>
 
-        <div>
-          <h1 className="text-[36px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[44px]">
-            Project settings
-          </h1>
-          <p className="mt-2 text-[15px] font-normal text-[#4a515c]">
-            Only for {project.name}. Workspace defaults stay unchanged.
-          </p>
-        </div>
+        <h1 className="text-[36px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[44px]">
+          Project settings
+        </h1>
+        <p className="text-[15px] font-normal text-[#4a515c]">
+          Only for {project.name}. Workspace defaults stay unchanged.
+        </p>
 
         <div className="grid grid-cols-2 gap-3">
           <Button variant="outline" asChild className="h-[48px]">
@@ -74,7 +77,7 @@ function ProjectSettingsContent({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
           <section className="rounded-[14px] bg-white p-6 space-y-5">
             <p className="text-[11px] font-semibold text-[#4a515c]">
               01 / PROJECT DETAILS
@@ -127,25 +130,31 @@ function ProjectSettingsContent({
               >
                 Project type
               </label>
-              <select
-                id="settings-type"
-                value={projectType}
-                onChange={(e) =>
-                  setProjectType(
-                    e.target.value as
-                      | "Web App"
-                      | "Portfolio"
-                      | "Landing Page"
-                      | "Prototype"
-                  )
-                }
-                className="w-full rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116]"
-              >
-                <option value="Web App">Web App</option>
-                <option value="Landing Page">Landing Page</option>
-                <option value="Portfolio">Portfolio</option>
-                <option value="Prototype">Prototype</option>
-              </select>
+              <div className="relative flex w-full items-center rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116]">
+                <span>Web app</span>
+                <span
+                  aria-hidden="true"
+                  className="ml-[96px] -mt-1 text-[14px] leading-none text-[#0e1116]"
+                >
+                  &#8964;
+                </span>
+                <select
+                  id="settings-type"
+                  value={projectType}
+                  onChange={(e) =>
+                    setProjectType(
+                      e.target.value as
+                        | "Web App"
+                        | "Portfolio"
+                        | "Landing Page"
+                        | "Prototype"
+                    )
+                  }
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
+                >
+                  <option value="Web App">Web app</option>
+                </select>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -170,16 +179,18 @@ function ProjectSettingsContent({
               02 / COLLECTION &amp; SHARING
             </p>
 
-            <div className="rounded-[10px] bg-[#f5f4f0] p-4 space-y-2">
-              <div className="flex items-center justify-between gap-4">
+            <div className="rounded-[10px] bg-[#f5f4f0] p-4 space-y-[10px]">
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-[15px] font-semibold text-[#0e1116]">
                   Collect impressions
                 </span>
-                <Switch
-                  checked={collectImpressions}
-                  onCheckedChange={setCollectImpressions}
-                  ariaLabel="Collect impressions"
-                />
+                <div className="flex h-[44px] w-[48px] shrink-0 items-center justify-center">
+                  <Switch
+                    checked={collectImpressions}
+                    onCheckedChange={setCollectImpressions}
+                    ariaLabel="Collect impressions"
+                  />
+                </div>
               </div>
               <p className="text-[13px] text-[#4a515c]">
                 Off pauses new submissions. Existing ratings, notes and public
@@ -187,16 +198,18 @@ function ProjectSettingsContent({
               </p>
             </div>
 
-            <div className="rounded-[10px] bg-[#f5f4f0] p-4 space-y-2">
-              <div className="flex items-center justify-between gap-4">
+            <div className="rounded-[10px] bg-[#f5f4f0] p-4 space-y-[10px]">
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-[15px] font-semibold text-[#0e1116]">
                   Require Google to submit
                 </span>
-                <Switch
-                  checked={requireGoogle}
-                  onCheckedChange={setRequireGoogle}
-                  ariaLabel="Require Google to submit"
-                />
+                <div className="flex h-[44px] w-[48px] shrink-0 items-center justify-center">
+                  <Switch
+                    checked={requireGoogle}
+                    onCheckedChange={setRequireGoogle}
+                    ariaLabel="Require Google to submit"
+                  />
+                </div>
               </div>
               <p className="text-[13px] text-[#4a515c]">
                 Anyone can explore. Only submission is gated. Signed-in
@@ -204,16 +217,18 @@ function ProjectSettingsContent({
               </p>
             </div>
 
-            <div className="rounded-[10px] bg-[#f5f4f0] p-4 space-y-2">
-              <div className="flex items-center justify-between gap-4">
+            <div className="rounded-[10px] bg-[#f5f4f0] p-4 space-y-[10px]">
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-[15px] font-semibold text-[#0e1116]">
                   Publish read-only results
                 </span>
-                <Switch
-                  checked={publishResults}
-                  onCheckedChange={setPublishResults}
-                  ariaLabel="Publish read-only results"
-                />
+                <div className="flex h-[44px] w-[48px] shrink-0 items-center justify-center">
+                  <Switch
+                    checked={publishResults}
+                    onCheckedChange={setPublishResults}
+                    ariaLabel="Publish read-only results"
+                  />
+                </div>
               </div>
               <p className="text-[13px] text-[#4a515c]">
                 Share the selected round with clients or recruiters. Reviewer
@@ -228,19 +243,25 @@ function ProjectSettingsContent({
               >
                 Published round
               </label>
-              <select
-                id="published-round"
-                value={publishedRound}
-                onChange={(e) => setPublishedRound(e.target.value)}
-                className="w-full rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116]"
-              >
-                <option value="Round 02 · 42 total · 34 verified">
-                  Round 02 &middot; 42 total &middot; 34 verified
-                </option>
-                <option value="Round 01 · 28 total · 21 verified">
-                  Round 01 &middot; 28 total &middot; 21 verified
-                </option>
-              </select>
+              <div className="relative flex w-full items-center rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116]">
+                <span>{publishedRound}</span>
+                <span
+                  aria-hidden="true"
+                  className="ml-5 -mt-1 text-[14px] leading-none text-[#0e1116]"
+                >
+                  &#8964;
+                </span>
+                <select
+                  id="published-round"
+                  value={publishedRound}
+                  onChange={(e) => setPublishedRound(e.target.value)}
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
+                >
+                  <option value="Round 02 · 42 total · 34 verified">
+                    Round 02 &middot; 42 total &middot; 34 verified
+                  </option>
+                </select>
+              </div>
             </div>
 
             <Button variant="outline" asChild className="h-[48px] w-full">
@@ -306,7 +327,7 @@ function ProjectSettingsContent({
           </p>
         </section>
 
-        <section className="space-y-4 py-2">
+        <section className="rounded-[14px] p-6 space-y-5">
           <p className="text-[15px] font-semibold text-[#0e1116]">
             Changes apply when you save.
           </p>

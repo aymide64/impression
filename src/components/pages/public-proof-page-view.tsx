@@ -1,10 +1,7 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ImpressionLogo } from "@/components/shared/impression-logo";
 import { BrandHeader } from "@/components/shared/brand-header";
 import {
-  CheckGlyph,
   RightArrowGlyph,
   UpRightArrowGlyph,
 } from "@/components/shared/glyphs";
@@ -24,9 +21,10 @@ async function PublicProofContent({
         rightLabel="PUBLIC RESULTS"
         surface="white"
         borderBottom={false}
+        fullWidthEdge
       />
 
-      <main className="mx-auto max-w-[1088px] px-6 py-10 sm:py-14 space-y-6">
+      <main className="mx-auto max-w-[1088px] px-6 py-10 xl:px-0 lg:py-[56px] space-y-6">
         <p className="text-[11px] font-semibold leading-[1.45] text-[#4a515c]">
           PROJECT RATINGS / READ ONLY
         </p>
@@ -63,8 +61,8 @@ async function PublicProofContent({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="flex flex-col justify-between gap-4 rounded-[16px] bg-[#0e1116] p-6 text-white">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
+          <div className="flex flex-col gap-4 rounded-[16px] bg-[#0e1116] p-6 text-white">
             <p className="text-[11px] font-semibold text-white">
               HUMAN IMPRESSIONS / ROUND 02
             </p>
@@ -75,14 +73,12 @@ async function PublicProofContent({
               {project.totalImpressions} total impressions &middot;{" "}
               {project.verifiedImpressions} verified
             </p>
-            <div className="pt-2">
-              <p className="text-[18px] font-semibold text-white">
-                {project.approvalRate}% rated Overall 4 or 5
-              </p>
-              <p className="mt-1 text-[13px] text-white">
-                37 of {project.totalImpressions} reviewers
-              </p>
-            </div>
+            <p className="text-[18px] font-semibold text-white">
+              {project.approvalRate}% rated Overall 4 or 5
+            </p>
+            <p className="text-[13px] text-white">
+              37 of {project.totalImpressions} reviewers
+            </p>
           </div>
 
           <div className="rounded-[16px] bg-white p-6 space-y-4">
@@ -163,7 +159,7 @@ async function PublicProofContent({
           </div>
         </div>
 
-        <div className="rounded-[16px] bg-white p-6 space-y-3">
+        <div className="rounded-[16px] bg-white p-6 space-y-4">
           <h2 className="text-[20px] font-semibold text-[#0e1116]">
             Transparent counts. Useful context.
           </h2>
@@ -178,91 +174,6 @@ async function PublicProofContent({
             entry, not counted in scores or totals.
           </p>
         </div>
-
-        <section
-          id="proof-card"
-          className="rounded-[20px] border border-[#e4e2db] bg-[#f5f4f0] p-6 sm:p-10 space-y-8"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <ImpressionLogo href="/" compact />
-            <span className="inline-flex h-[38px] items-center gap-2 rounded-[20px] bg-[#d8f36a] px-5 text-[12px] font-semibold text-[#0e1116]">
-              <CheckGlyph className="size-[11px]" />
-              <span>
-                Strong Signal &middot; Round {project.round}
-              </span>
-            </span>
-          </div>
-
-          <div>
-            <p className="text-[11px] font-semibold text-[#4a515c]">
-              PROJECT RATINGS. ROUND-BY-ROUND PROGRESS.
-            </p>
-            <h2 className="mt-2 text-[28px] font-semibold text-[#0e1116] sm:text-[34px]">
-              {project.name}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[440px_1fr] lg:items-center">
-            <div>
-              <div className="flex items-baseline gap-3">
-                <span className="text-[96px] font-semibold leading-none text-[#0e1116] sm:text-[134px]">
-                  {project.overallScore.toFixed(1)}
-                </span>
-                <span className="text-[28px] font-medium text-[#4a515c] sm:text-[36px]">
-                  / 5
-                </span>
-              </div>
-              <p className="mt-4 text-[16px] font-medium text-[#0e1116]">
-                {project.totalImpressions} total impressions &middot;{" "}
-                {project.verifiedImpressions} verified
-              </p>
-            </div>
-
-            <div className="space-y-5">
-              {LUMEN_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.label}
-                  className="grid grid-cols-[120px_1fr_44px_52px] items-center gap-3"
-                >
-                  <span className="text-[14px] font-medium text-[#0e1116]">
-                    {pillar.label}
-                  </span>
-                  <div className="h-[9px] overflow-hidden rounded-[5px] bg-[#e4e2db]">
-                    <div
-                      className="h-full rounded-[5px] bg-[#0e1116]"
-                      style={{ width: `${(pillar.score / 5) * 100}%` }}
-                    />
-                  </div>
-                  <span className="text-[20px] font-semibold text-[#0e1116]">
-                    {pillar.score.toFixed(1)}
-                  </span>
-                  <span className="text-[11px] text-[#4a515c]">
-                    {pillar.approval}% 4+
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-[#e4e2db] pt-6 space-y-5">
-            <p className="text-[20px] font-medium text-[#0e1116] sm:text-[24px]">
-              &ldquo;93% of reviewers scored the UI 4/5 or higher.&rdquo;
-            </p>
-            <div className="flex flex-col gap-2 text-[11px] text-[#4a515c] sm:flex-row sm:items-center sm:justify-between">
-              <span>
-                {project.verifiedImpressions} signed-in reviews are verified
-                &middot; included in {project.totalImpressions} total
-              </span>
-              <Link
-                href={`/proof/${project.slug}`}
-                className="inline-flex items-center gap-1.5 font-medium hover:text-[#0e1116]"
-              >
-                <span>impression.app/proof/{project.slug}</span>
-                <UpRightArrowGlyph className="size-[9px]" />
-              </Link>
-            </div>
-          </div>
-        </section>
 
         <p className="text-[12px] text-[#4a515c]">
           Published by the project owner &middot; Read-only results &middot;

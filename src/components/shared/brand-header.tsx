@@ -7,6 +7,7 @@ interface BrandHeaderProps {
   showWorkspaceLinks?: boolean;
   surface?: "stone" | "white";
   borderBottom?: boolean;
+  fullWidthEdge?: boolean;
 }
 
 export function BrandHeader({
@@ -14,6 +15,7 @@ export function BrandHeader({
   showWorkspaceLinks = false,
   surface = "stone",
   borderBottom = true,
+  fullWidthEdge = false,
 }: BrandHeaderProps) {
   return (
     <header
@@ -23,7 +25,12 @@ export function BrandHeader({
         borderBottom && "border-b border-[#e4e2db]"
       )}
     >
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-6 sm:px-10 lg:px-16 lg:py-9">
+      <div
+        className={cn(
+          "mx-auto flex items-center justify-between gap-4 px-6 py-6 sm:px-10",
+          fullWidthEdge ? "w-full lg:px-10 lg:py-10" : "max-w-[1440px] lg:px-16 lg:py-9"
+        )}
+      >
         <ImpressionLogo href="/" compact className="md:hidden" />
         <ImpressionLogo href="/" className="hidden md:inline-flex" />
 
@@ -48,7 +55,14 @@ export function BrandHeader({
             </Link>
           </nav>
         ) : rightLabel ? (
-          <p className="text-[11px] font-medium text-[#4a515c] sm:text-[12px]">
+          <p
+            className={cn(
+              "text-[11px] text-[#4a515c]",
+              fullWidthEdge
+                ? "font-semibold"
+                : "font-medium sm:text-[12px]"
+            )}
+          >
             {rightLabel}
           </p>
         ) : null}

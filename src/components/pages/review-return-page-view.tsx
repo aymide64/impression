@@ -47,9 +47,14 @@ function ReviewerReturnContent({
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
-      <BrandHeader rightLabel="PROJECT REVIEW" borderBottom={false} />
+      <BrandHeader
+        rightLabel="PROJECT REVIEW"
+        surface="white"
+        borderBottom={false}
+        fullWidthEdge
+      />
 
-      <main className="mx-auto max-w-[1088px] px-6 pb-16 pt-4 sm:pt-8 space-y-6">
+      <main className="mx-auto max-w-[1088px] px-6 xl:px-0 pb-[48px] pt-[40px] space-y-6">
         <div className="rounded-[10px] bg-[#dff3ea] p-4">
           <p className="inline-flex items-center gap-2 text-[16px] font-semibold leading-[1.45] text-[#0f7b55]">
             <CheckGlyph className="size-[13px]" />
@@ -62,7 +67,7 @@ function ReviewerReturnContent({
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
           <div className="space-y-5">
-            <h1 className="text-[36px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[44px]">
+            <h1 className="max-w-[340px] text-[36px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[44px]">
               {project.name}
             </h1>
             <p className="text-[14px] font-normal leading-[1.45] text-[#4a515c]">
@@ -164,6 +169,11 @@ function ReviewerReturnContent({
             <Button type="submit" variant="accent" className="h-[48px] w-full">
               Submit impression
             </Button>
+
+            <p className="text-[12px] font-normal leading-[1.45] text-[#4a515c]">
+              This submission will be marked Verified. One impression per
+              reviewer per round; a repeat replaces your previous entry.
+            </p>
           </form>
         </div>
       </main>

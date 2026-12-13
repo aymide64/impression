@@ -20,7 +20,11 @@ const PROJECT_TYPES = [
   "Prototype",
 ] as const;
 
-export default function NewProjectPage() {
+export function NewProjectPageView({
+  initialUnreachable = false,
+}: {
+  initialUnreachable?: boolean;
+}) {
   const router = useRouter();
   const [url, setUrl] = useState("https://lumen-bank.vercel.app");
   const [title, setTitle] = useState("Lumen Banking Redesign");
@@ -29,7 +33,7 @@ export default function NewProjectPage() {
   );
   const [projectType, setProjectType] =
     useState<(typeof PROJECT_TYPES)[number]>("Web App");
-  const [unreachable, setUnreachable] = useState(false);
+  const [unreachable, setUnreachable] = useState(initialUnreachable);
 
   const isUrlValid =
     url.trim().startsWith("http://") || url.trim().startsWith("https://");
@@ -46,12 +50,18 @@ export default function NewProjectPage() {
   if (unreachable) {
     return (
       <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
-        <BrandHeader rightLabel="PROJECT SETUP" />
+        <BrandHeader rightLabel="PROJECT SETUP" fullWidthEdge />
 
-        <main className="mx-auto max-w-[680px] px-6 py-10 sm:py-14">
+        <main className="mx-auto max-w-[680px] px-6 py-10 sm:px-0 lg:pt-[56px] lg:pb-[64px]">
           <button
             type="button"
-            onClick={() => setUnreachable(false)}
+            onClick={() => {
+              if (initialUnreachable) {
+                router.push("/projects/new");
+              } else {
+                setUnreachable(false);
+              }
+            }}
             className="inline-flex items-center gap-2 text-[13px] font-medium leading-[1.45] text-[#4a515c] hover:text-[#0e1116] cursor-pointer"
           >
             <LeftArrowGlyph />
@@ -106,15 +116,21 @@ export default function NewProjectPage() {
                     router.push("/projects/lumen-banking/ready");
                   }
                 }}
-                className="flex-1"
+                className="h-[48px] flex-1"
               >
                 Check link again
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setUnreachable(false)}
-                className="flex-1"
+                onClick={() => {
+                  if (initialUnreachable) {
+                    router.push("/projects/new");
+                  } else {
+                    setUnreachable(false);
+                  }
+                }}
+                className="h-[48px] flex-1"
               >
                 Edit project details
               </Button>
@@ -184,6 +200,7 @@ export default function NewProjectPage() {
 
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="rounded-[16px] bg-white px-6 pb-6 pt-8 sm:px-6 sm:pt-10 sm:pb-7"
         >
           <h2 className="text-[25px] font-semibold leading-[1.35] text-[#0e1116]">
@@ -203,8 +220,7 @@ export default function NewProjectPage() {
               </label>
               <input
                 id="project-url"
-                type="url"
-                required
+                type="text"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
@@ -305,4 +321,8 @@ export default function NewProjectPage() {
       </main>
     </div>
   );
+}
+
+export default function NewProjectPage() {
+  return <NewProjectPageView />;
 }

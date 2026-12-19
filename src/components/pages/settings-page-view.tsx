@@ -7,7 +7,11 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { WorkspaceShell } from "@/components/shared/workspace-shell";
-import { CheckGlyph, UpRightArrowGlyph } from "@/components/shared/glyphs";
+import {
+  CheckGlyph,
+  RightArrowGlyph,
+  UpRightArrowGlyph,
+} from "@/components/shared/glyphs";
 import { PROJECTS } from "@/lib/mock-data";
 
 export default function SettingsPage() {
@@ -109,7 +113,7 @@ export default function SettingsPage() {
               className="mt-4 flex items-center justify-between text-[12px] font-medium text-[#0e1116] lg:hidden"
             >
               <span>Sign out</span>
-              <UpRightArrowGlyph />
+              <RightArrowGlyph className="size-[16px]" />
             </Link>
 
             <div className="hidden lg:block mt-5 space-y-6">
@@ -168,11 +172,19 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[13px] font-medium leading-[1.35] text-[#0e1116] lg:text-[14px]">
-                    Require Google sign-in to submit
+                    <span className="lg:hidden">Require sign-in to submit</span>
+                    <span className="hidden lg:inline">
+                      Require Google sign-in to submit
+                    </span>
                   </p>
                   <p className="mt-1 text-[10px] font-normal leading-[1.35] text-[#4a515c] lg:text-[12px]">
-                    Off by default. Sign-in gates submission only and marks the
-                    review verified.
+                    <span className="lg:hidden">
+                      Browsing stays open. Sign-in gates submission.
+                    </span>
+                    <span className="hidden lg:inline">
+                      Off by default. Sign-in gates submission only and marks
+                      the review verified.
+                    </span>
                   </p>
                 </div>
                 <Switch
@@ -187,11 +199,19 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[13px] font-medium leading-[1.35] text-[#0e1116] lg:text-[14px]">
-                    Public proof card for new projects
+                    <span className="lg:hidden">Public proof card</span>
+                    <span className="hidden lg:inline">
+                      Public proof card for new projects
+                    </span>
                   </p>
                   <p className="mt-1 text-[10px] font-normal leading-[1.35] text-[#4a515c] lg:text-[12px]">
-                    Off until you choose to publish. Change this for each
-                    project.
+                    <span className="lg:hidden">
+                      Share scores and review counts.
+                    </span>
+                    <span className="hidden lg:inline">
+                      Off until you choose to publish. Change this for each
+                      project.
+                    </span>
                   </p>
                 </div>
                 <Switch
@@ -203,7 +223,7 @@ export default function SettingsPage() {
 
               {!requireSignIn && (
                 <div className="lg:hidden">
-                  <span className="inline-flex h-[25px] items-center rounded-[12px] bg-[#e7dffa] px-3 text-[10px] font-medium text-[#0e1116]">
+                  <span className="inline-flex h-[25px] w-[260px] items-center rounded-[12px] bg-[#e7dffa] px-2.5 text-[10px] font-semibold text-[#0e1116]">
                     Sign-in optional by default
                   </span>
                 </div>
@@ -221,17 +241,25 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[13px] font-medium leading-[1.35] text-[#0e1116] lg:text-[14px]">
-                    Weekly impression digest
+                    <span className="lg:hidden">Weekly feedback digest</span>
+                    <span className="hidden lg:inline">
+                      Weekly impression digest
+                    </span>
                   </p>
                   <p className="mt-1 text-[10px] font-normal leading-[1.35] text-[#4a515c] lg:text-[12px]">
-                    A summary of new feedback, sent to your Google account
-                    email.
+                    <span className="lg:hidden">
+                      A summary of new ratings and notes.
+                    </span>
+                    <span className="hidden lg:inline">
+                      A summary of new feedback, sent to your Google account
+                      email.
+                    </span>
                   </p>
                 </div>
                 <Switch
                   checked={weeklyDigest}
                   onCheckedChange={setWeeklyDigest}
-                  ariaLabel="Weekly impression digest"
+                  ariaLabel="Weekly feedback digest"
                 />
               </div>
 
@@ -262,12 +290,18 @@ export default function SettingsPage() {
 
           <section className="rounded-[16px] bg-white p-5 sm:p-6">
             <h2 className="text-[20px] font-semibold leading-[1.35] text-[#0e1116] lg:text-[18px]">
-              Your data stays yours
+              <span className="lg:hidden">Your data</span>
+              <span className="hidden lg:inline">Your data stays yours</span>
             </h2>
 
             <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <p className="text-[11px] font-normal leading-[1.35] text-[#4a515c] lg:text-[12px]">
-                Download a copy of your project ratings and notes.
+                <span className="lg:hidden">
+                  You own your projects and feedback.
+                </span>
+                <span className="hidden lg:inline">
+                  Download a copy of your project ratings and notes.
+                </span>
               </p>
               <Button
                 type="button"
@@ -275,7 +309,8 @@ export default function SettingsPage() {
                 onClick={handleExport}
                 className="h-[44px] w-full lg:w-[226px]"
               >
-                Export data
+                <span className="lg:hidden">Export project data</span>
+                <span className="hidden lg:inline">Export data</span>
               </Button>
             </div>
 
@@ -289,8 +324,13 @@ export default function SettingsPage() {
                   {confirmDelete ? "Confirm account deletion?" : "Delete account"}
                 </button>
                 <p className="mt-1 text-[10px] font-normal leading-[1.35] text-[#4a515c] lg:text-[11px]">
-                  Permanently removes all projects and feedback. This cannot be
-                  undone.
+                  <span className="lg:hidden">
+                    Permanently removes your projects and data.
+                  </span>
+                  <span className="hidden lg:inline">
+                    Permanently removes all projects and feedback. This cannot
+                    be undone.
+                  </span>
                 </p>
               </div>
               <Button
@@ -302,6 +342,25 @@ export default function SettingsPage() {
               </Button>
             </div>
           </section>
+
+          <Button
+            type="button"
+            variant="accent"
+            onClick={() => {
+              setSaved(true);
+              setTimeout(() => setSaved(false), 2000);
+            }}
+            className="lg:hidden h-[46px] w-full"
+          >
+            {saved ? (
+              <>
+                <Check className="size-4" />
+                Preferences saved
+              </>
+            ) : (
+              "Save preferences"
+            )}
+          </Button>
 
           <p className="hidden lg:block pt-1 text-[11px] font-normal leading-[1.35] text-[#4a515c]">
             Changes apply to new projects. Existing project settings stay the

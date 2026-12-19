@@ -678,7 +678,9 @@ export default function LandingPageView() {
 
       <footer className="bg-[#f5f4f0]">
         <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-5 px-6 py-6 sm:flex-row sm:items-center sm:px-10 md:gap-4 md:py-10 lg:min-h-[116px] lg:px-16">
-          <ImpressionLogo compact className="md:hidden" />
+          <span className="md:hidden text-[19px] font-semibold leading-[1.45] text-[#0e1116]">
+            impression
+          </span>
           <ImpressionLogo className="hidden md:inline-flex" />
 
           <p className="text-[12px] font-normal leading-[1.45] text-[#4a515c] md:text-[14px] md:leading-[1.25]">

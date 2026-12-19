@@ -1,13 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   BarChart3,
   LayoutGrid,
   Menu,
   Settings,
-  X,
 } from "lucide-react";
 import { ImpressionLogo } from "@/components/shared/impression-logo";
 import { cn } from "@/lib/utils";
@@ -142,8 +140,6 @@ export function WorkspaceShell({
   children,
   mobileHeader,
 }: WorkspaceShellProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   const navItems = [
     {
       key: "projects" as const,
@@ -227,47 +223,12 @@ export function WorkspaceShell({
         ) : (
           <div className="flex h-[74px] items-center justify-between px-6">
             <ImpressionLogo href="/" compact />
-            <button
-              type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="rounded-[8px] p-2 text-[#0e1116] hover:bg-[#efede7]"
+            <span
+              aria-hidden="true"
+              className="rounded-[8px] p-2 text-[#0e1116]"
             >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
-        )}
-
-        {menuOpen && !mobileHeader && (
-          <div className="border-y border-[#e4e2db] bg-white px-6 py-4 space-y-2.5">
-            <Link
-              href="/welcome"
-              onClick={() => setMenuOpen(false)}
-              className="block py-1 text-[14px] font-medium text-[#0e1116]"
-            >
-              Welcome guide
-            </Link>
-            <Link
-              href="/projects/new"
-              onClick={() => setMenuOpen(false)}
-              className="block py-1 text-[14px] font-medium text-[#0e1116]"
-            >
-              + New project
-            </Link>
-            <Link
-              href="/proof/lumen-banking"
-              onClick={() => setMenuOpen(false)}
-              className="block py-1 text-[14px] font-medium text-[#0e1116]"
-            >
-              Public proof page
-            </Link>
-            <Link
-              href="/review/lumen-banking"
-              onClick={() => setMenuOpen(false)}
-              className="block py-1 text-[14px] font-medium text-[#0e1116]"
-            >
-              Reviewer experience
-            </Link>
+              <Menu className="size-5" />
+            </span>
           </div>
         )}
       </header>

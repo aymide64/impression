@@ -97,12 +97,12 @@ function StartNewRoundContent({
             >
               What changed? &middot; Optional
             </label>
-            <input
+            <textarea
               id="round-changes"
-              type="text"
+              rows={2}
               value={changesNote}
               onChange={(e) => setChangesNote(e.target.value)}
-              className="w-full rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+              className="w-full resize-none rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] leading-[1.45] text-[#0e1116] min-h-[70px] lg:min-h-[50px] [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
             />
           </div>
 

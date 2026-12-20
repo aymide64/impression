@@ -27,7 +27,7 @@ async function ReviewUnavailableContent({
           </p>
         </div>
 
-        <h1 className="text-[36px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[44px]">
+        <h1 className="text-[32px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[44px]">
           This project can&rsquo;t
           <br />
           be reached right now.

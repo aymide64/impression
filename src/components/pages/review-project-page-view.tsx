@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useState } from "react";
+import { Suspense, use, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, ExternalLink, X } from "lucide-react";
@@ -46,6 +46,8 @@ function ReviewProjectContent({
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(true);
   const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const dragStartYRef = useRef<number | null>(null);
 
   const [scores, setScores] = useState<Record<string, number>>({
     ui: 4,
@@ -53,6 +55,13 @@ function ReviewProjectContent({
     functionality: 4,
     responsiveness: 3,
     overall: 4,
+  });
+  const [mobileScores, setMobileScores] = useState<Record<string, number>>({
+    ui: 4,
+    ux: 5,
+    functionality: 0,
+    responsiveness: 3,
+    overall: 0,
   });
   const [selectedTags, setSelectedTags] = useState<string[]>([
     "Clean UI",
@@ -62,11 +71,32 @@ function ReviewProjectContent({
   const [toImprove, setToImprove] = useState("");
 
   const ratedCount = Object.values(scores).filter((v) => v > 0).length;
+  const mobileRatedCount = Object.values(mobileScores).filter((v) => v > 0).length;
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
     );
+  };
+
+  const handleDragStart = (clientY: number) => {
+    dragStartYRef.current = clientY;
+  };
+
+  const handleDragMove = (clientY: number) => {
+    if (dragStartYRef.current === null) return;
+    const delta = clientY - dragStartYRef.current;
+    if (delta > 0) {
+      setSheetDragY(delta);
+    }
+  };
+
+  const handleDragEnd = () => {
+    if (sheetDragY > 70) {
+      setMobileSheetOpen(false);
+    }
+    dragStartYRef.current = null;
+    setSheetDragY(0);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -378,29 +408,51 @@ function ReviewProjectContent({
         )}
 
         {mobileSheetOpen ? (
-          <div className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end bg-[#0e1116]/35">
+          <div
+            onClick={() => setMobileSheetOpen(false)}
+            className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end bg-[#0e1116]/35"
+          >
             <form
-              onSubmit={handleSubmit}
-              className="max-h-[86vh] overflow-y-auto rounded-t-[24px] bg-[#f5f4f0] px-6 pb-8 pt-3"
+              onSubmit={(e) => {
+                if (mobileRatedCount < 5) {
+                  e.preventDefault();
+                  return;
+                }
+                handleSubmit(e);
+              }}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                transform:
+                  sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
+                transition:
+                  dragStartYRef.current === null
+                    ? "transform 0.2s ease-out"
+                    : undefined,
+              }}
+              className="max-h-[86vh] overflow-y-auto rounded-t-[24px] bg-[#f5f4f0] px-6 pb-8 pt-2.5"
             >
-              <div className="mx-auto h-1 w-12 rounded-full bg-[#e4e2db]" />
+              <div
+                onTouchStart={(e) => handleDragStart(e.touches[0].clientY)}
+                onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
+                onTouchEnd={handleDragEnd}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  handleDragStart(e.clientY);
+                }}
+                onPointerMove={(e) => handleDragMove(e.clientY)}
+                onPointerUp={handleDragEnd}
+                onPointerCancel={handleDragEnd}
+                className="cursor-grab touch-none pb-2 pt-1 active:cursor-grabbing"
+              >
+                <div className="mx-auto h-1 w-12 rounded-full bg-[#e4e2db]" />
 
-              <div className="mt-4 flex items-center justify-between">
-                <h2 className="text-[23px] font-semibold leading-[1.35] text-[#0e1116]">
+                <h2 className="mt-4 text-[23px] font-semibold leading-[1.35] text-[#0e1116]">
                   Leave an impression
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => setMobileSheetOpen(false)}
-                  aria-label="Close review sheet"
-                  className="p-1 text-[#4a515c]"
-                >
-                  <X className="size-5" />
-                </button>
               </div>
 
               <div className="mt-1 flex items-center justify-between text-[11px] text-[#4a515c]">
-                <span className="font-medium">{ratedCount} of 5 rated</span>
+                <span className="font-medium">{mobileRatedCount} of 5 rated</span>
                 <span>5 ratings &middot; Optional notes</span>
               </div>
 
@@ -410,7 +462,7 @@ function ReviewProjectContent({
                     key={pillar.key}
                     className={cn(
                       "h-1 rounded-[2px]",
-                      idx < ratedCount ? "bg-[#0e1116]" : "bg-[#e4e2db]"
+                      idx < mobileRatedCount ? "bg-[#0e1116]" : "bg-[#e4e2db]"
                     )}
                   />
                 ))}
@@ -418,10 +470,10 @@ function ReviewProjectContent({
 
               <div className="mt-4 space-y-3.5">
                 {PILLARS.map((pillar) => {
-                  const current = scores[pillar.key];
+                  const current = mobileScores[pillar.key];
                   return (
                     <div key={pillar.key}>
-                      <div className="flex items-center justify-between">
+                      <div className="grid grid-cols-[128px_1fr] items-center">
                         <span className="text-[13px] font-medium text-[#0e1116]">
                           {pillar.label}
                         </span>
@@ -437,16 +489,16 @@ function ReviewProjectContent({
                               key={value}
                               type="button"
                               onClick={() =>
-                                setScores((prev) => ({
+                                setMobileScores((prev) => ({
                                   ...prev,
                                   [pillar.key]: value,
                                 }))
                               }
                               className={cn(
-                                "h-[38px] rounded-[8px] text-[13px] transition-colors",
+                                "h-[38px] rounded-[8px] text-[13px] transition-colors cursor-pointer",
                                 active
                                   ? "bg-[#d8f36a] font-semibold text-[#0e1116]"
-                                  : "bg-white font-normal text-[#0e1116]"
+                                  : "border border-[#e4e2db] bg-white font-normal text-[#0e1116]"
                               )}
                             >
                               {value}
@@ -510,10 +562,20 @@ function ReviewProjectContent({
                 </div>
               )}
 
-              <Button type="submit" variant="accent" className="mt-5 h-[46px] w-full">
-                Submit impression
-              </Button>
-              <p className="mt-3 text-center text-[11px] font-normal text-[#4a515c]">
+              {mobileRatedCount < 5 ? (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-5 flex h-[46px] w-full items-center justify-center rounded-[10px] bg-[#e4e2db] px-4 text-[13px] font-medium text-[#4a515c]"
+                >
+                  Rate all 5 to submit
+                </button>
+              ) : (
+                <Button type="submit" variant="accent" className="mt-5 h-[46px] w-full">
+                  Submit impression
+                </Button>
+              )}
+              <p className="mt-3 text-left text-[11px] font-normal text-[#4a515c]">
                 Review again to update this round&rsquo;s entry.
               </p>
             </form>

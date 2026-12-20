@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 interface BrandHeaderProps {
   rightLabel?: string;
+  mobileRightLabel?: string;
   showWorkspaceLinks?: boolean;
   surface?: "stone" | "white";
   borderBottom?: boolean;
@@ -12,6 +13,7 @@ interface BrandHeaderProps {
 
 export function BrandHeader({
   rightLabel,
+  mobileRightLabel,
   showWorkspaceLinks = false,
   surface = "stone",
   borderBottom = true,
@@ -35,25 +37,35 @@ export function BrandHeader({
         <ImpressionLogo href="/" className="hidden md:inline-flex" />
 
         {showWorkspaceLinks ? (
-          <nav
-            aria-label="Workspace breadcrumbs"
-            className="flex items-center gap-4 text-[12px] font-medium text-[#4a515c] sm:gap-7 sm:text-[13px]"
-          >
-            <Link href="/projects" className="hover:text-[#0e1116]">
-              Projects
-            </Link>
-            <span className="text-[#e4e2db]">/</span>
-            <Link
-              href="/projects/lumen-banking/analytics"
-              className="hover:text-[#0e1116]"
+          <>
+            {mobileRightLabel && (
+              <p className="lg:hidden text-[10px] font-medium text-[#4a515c]">
+                {mobileRightLabel}
+              </p>
+            )}
+            <nav
+              aria-label="Workspace breadcrumbs"
+              className={cn(
+                "items-center gap-4 text-[12px] font-medium text-[#4a515c] sm:gap-7 sm:text-[13px]",
+                mobileRightLabel ? "hidden lg:flex" : "flex"
+              )}
             >
-              Insights
-            </Link>
-            <span className="text-[#e4e2db]">/</span>
-            <Link href="/settings" className="hover:text-[#0e1116]">
-              Workspace settings
-            </Link>
-          </nav>
+              <Link href="/projects" className="hover:text-[#0e1116]">
+                Projects
+              </Link>
+              <span className="text-[#e4e2db]">/</span>
+              <Link
+                href="/projects/lumen-banking/analytics"
+                className="hover:text-[#0e1116]"
+              >
+                Insights
+              </Link>
+              <span className="text-[#e4e2db]">/</span>
+              <Link href="/settings" className="hover:text-[#0e1116]">
+                Workspace settings
+              </Link>
+            </nav>
+          </>
         ) : rightLabel ? (
           <p
             className={cn(

@@ -47,6 +47,7 @@ function ProjectSettingsContent({
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
       <BrandHeader
         showWorkspaceLinks
+        mobileRightLabel="WORKSPACE"
         surface="white"
         borderBottom={false}
         fullWidthEdge
@@ -164,12 +165,12 @@ function ProjectSettingsContent({
               >
                 Reviewer focus &middot; Optional
               </label>
-              <input
+              <textarea
                 id="settings-focus"
-                type="text"
+                rows={2}
                 value={focus}
                 onChange={(e) => setFocus(e.target.value)}
-                className="w-full rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116]"
+                className="w-full resize-none rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] leading-[1.45] text-[#0e1116] min-h-[70px] lg:min-h-[50px] [field-sizing:content]"
               />
             </div>
           </section>
@@ -294,7 +295,7 @@ function ProjectSettingsContent({
             to scores or public totals.
           </p>
 
-          <div className="flex flex-col gap-4 rounded-[10px] bg-[#e7dffa] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-[10px] bg-[#fcefd9] lg:bg-[#e7dffa] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-[15px] font-semibold text-[#0e1116]">
                 Suspicious &middot; Entry #043

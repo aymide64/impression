@@ -107,6 +107,7 @@ function ProjectAnalyticsContent({
         {viewMode === "empty" ? (
           <BrandHeader
             showWorkspaceLinks
+            mobileRightLabel="WORKSPACE"
             surface="white"
             borderBottom={false}
             fullWidthEdge
@@ -117,7 +118,11 @@ function ProjectAnalyticsContent({
               <ImpressionLogo href="/" compact className="md:hidden" />
               <ImpressionLogo href="/" className="hidden md:inline-flex" />
 
-              <div className="flex items-center gap-3 text-[12px] font-medium leading-[1.45] text-[#4a515c] sm:text-[13px]">
+              <span className="lg:hidden text-[10px] font-medium text-[#4a515c]">
+                WORKSPACE
+              </span>
+
+              <div className="hidden lg:flex items-center gap-3 text-[12px] font-medium leading-[1.45] text-[#4a515c] sm:text-[13px]">
                 <Link href="/projects" className="hover:text-[#0e1116]">
                   Projects
                 </Link>
@@ -159,7 +164,7 @@ function ProjectAnalyticsContent({
 
           {viewMode === "empty" ? (
             <>
-              <div className="flex items-center justify-between rounded-[10px] bg-white p-4">
+              <div className="flex flex-col items-start gap-2 rounded-[10px] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
                 <span className="text-[14px] font-semibold text-[#0e1116]">
                   Round 01 &middot; Current
                 </span>
@@ -179,28 +184,30 @@ function ProjectAnalyticsContent({
                   <p className="text-[14px] text-white">No ratings yet</p>
                 </div>
 
-                <div className="rounded-[14px] bg-white p-5 space-y-4">
-                  <p className="text-[11px] font-semibold text-[#4a515c]">
-                    TOTAL IMPRESSIONS
-                  </p>
-                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                    0
-                  </p>
-                  <p className="text-[12px] text-[#4a515c]">
-                    Included in this round
-                  </p>
-                </div>
+                <div className="grid grid-cols-2 gap-4 lg:contents">
+                  <div className="rounded-[14px] bg-white p-5 space-y-4">
+                    <p className="text-[11px] font-semibold text-[#4a515c]">
+                      TOTAL IMPRESSIONS
+                    </p>
+                    <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                      0
+                    </p>
+                    <p className="text-[12px] text-[#4a515c]">
+                      Included in this round
+                    </p>
+                  </div>
 
-                <div className="rounded-[14px] bg-white p-5 space-y-4">
-                  <p className="text-[11px] font-semibold text-[#4a515c]">
-                    VERIFIED
-                  </p>
-                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                    0
-                  </p>
-                  <p className="text-[12px] text-[#4a515c]">
-                    Subset of total
-                  </p>
+                  <div className="rounded-[14px] bg-white p-5 space-y-4">
+                    <p className="text-[11px] font-semibold text-[#4a515c]">
+                      VERIFIED
+                    </p>
+                    <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                      0
+                    </p>
+                    <p className="text-[12px] text-[#4a515c]">
+                      Subset of total
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -265,21 +272,21 @@ function ProjectAnalyticsContent({
                   </p>
                 </div>
 
-                <div className="flex flex-col justify-between gap-6 rounded-[14px] bg-[#e7dffa] p-6 lg:h-[316px]">
-                  <div>
+                <div className="flex flex-col gap-4 lg:justify-between lg:gap-6 rounded-[14px] bg-[#e7dffa] p-6 lg:h-[316px]">
+                  <div className="space-y-4 lg:space-y-0">
                     <p className="text-[11px] font-semibold text-[#4a515c]">
                       AUTOMATED / SEPARATE FROM PEOPLE
                     </p>
-                    <p className="mt-4 text-[30px] font-semibold leading-[1.1] text-[#0e1116]">
+                    <p className="lg:mt-4 text-[30px] font-semibold leading-[1.1] text-[#0e1116]">
                       {speedRan ? "92 / 100" : "Not tested"}
                     </p>
                   </div>
 
-                  <div>
+                  <div className="space-y-4 lg:space-y-0">
                     <h3 className="text-[18px] font-semibold text-[#0e1116]">
                       Automated speed
                     </h3>
-                    <p className="mt-2 text-[14px] leading-[1.45] text-[#4a515c]">
+                    <p className="lg:mt-2 text-[14px] leading-[1.45] text-[#4a515c]">
                       Run a test to measure speed separately. It will not create
                       a human impression.
                     </p>
@@ -298,7 +305,7 @@ function ProjectAnalyticsContent({
             </>
           ) : (
             <>
-              <div className="flex items-center justify-between rounded-[10px] bg-white p-4">
+              <div className="flex flex-col items-start gap-2 rounded-[10px] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
                 <span className="text-[14px] font-semibold text-[#0e1116]">
                   Round 02 &middot; Current
                 </span>
@@ -312,36 +319,38 @@ function ProjectAnalyticsContent({
                   <p className="text-[11px] font-semibold text-white">
                     EARLY AVERAGE / NOT A CONCLUSION
                   </p>
-                  <p className="text-[36px] font-semibold leading-[1.1]">
+                  <p className="text-[52px] font-semibold leading-[1.1] lg:text-[36px]">
                     3.9 / 5
                   </p>
                   <p className="text-[14px] text-white">Based on 7 impressions</p>
                 </div>
 
-                <div className="rounded-[14px] bg-white p-5 space-y-4">
-                  <p className="text-[11px] font-semibold text-[#4a515c]">
-                    TOTAL IMPRESSIONS
-                  </p>
-                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                    7
-                  </p>
-                  <p className="text-[12px] text-[#4a515c]">
-                    Included in this round
-                  </p>
-                </div>
+                <div className="grid grid-cols-2 gap-4 lg:contents">
+                  <div className="rounded-[14px] bg-white p-5 space-y-4">
+                    <p className="text-[11px] font-semibold text-[#4a515c]">
+                      TOTAL IMPRESSIONS
+                    </p>
+                    <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                      7
+                    </p>
+                    <p className="text-[12px] text-[#4a515c]">
+                      Included in this round
+                    </p>
+                  </div>
 
-                <div className="rounded-[14px] bg-white p-5 space-y-4">
-                  <p className="text-[11px] font-semibold text-[#4a515c]">
-                    VERIFIED
-                  </p>
-                  <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
-                    4
-                  </p>
-                  <p className="text-[12px] text-[#4a515c]">Subset of total</p>
+                  <div className="rounded-[14px] bg-white p-5 space-y-4">
+                    <p className="text-[11px] font-semibold text-[#4a515c]">
+                      VERIFIED
+                    </p>
+                    <p className="text-[36px] font-semibold leading-[1.1] text-[#0e1116]">
+                      4
+                    </p>
+                    <p className="text-[12px] text-[#4a515c]">Subset of total</p>
+                  </div>
                 </div>
               </div>
 
-              <div className="rounded-[14px] bg-white p-6 space-y-4">
+              <div className="rounded-[14px] bg-[#fcefd9] lg:bg-white p-6 space-y-4">
                 <h2 className="text-[22px] font-semibold text-[#0e1116]">
                   A first look, not a conclusion.
                 </h2>
@@ -356,7 +365,9 @@ function ProjectAnalyticsContent({
                       key={index}
                       className={cn(
                         "h-[6px] rounded-[3px]",
-                        index < 7 ? "bg-[#4a515c]" : "bg-[#efede7]"
+                        index < 7
+                          ? "bg-[#a8590a] lg:bg-[#4a515c]"
+                          : "bg-white lg:bg-[#efede7]"
                       )}
                     />
                   ))}
@@ -489,9 +500,14 @@ function ProjectAnalyticsContent({
               {project.name}
             </h1>
             <p className="mt-2.5 lg:mt-[22px] text-[11px] font-normal text-[#4a515c] lg:text-[13px]">
-              {project.domain}&nbsp;&nbsp;/&nbsp;&nbsp;{project.type}
-              &nbsp;&nbsp;/&nbsp;&nbsp;Collected over {project.daysCollecting}{" "}
-              days
+              <span className="lg:hidden">
+                {project.domain} &middot; {project.type}
+              </span>
+              <span className="hidden lg:inline">
+                {project.domain}&nbsp;&nbsp;/&nbsp;&nbsp;{project.type}
+                &nbsp;&nbsp;/&nbsp;&nbsp;Collected over {project.daysCollecting}{" "}
+                days
+              </span>
             </p>
           </div>
 
@@ -530,7 +546,7 @@ function ProjectAnalyticsContent({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 lg:hidden">
+        <div className="mt-4 flex items-center justify-between gap-2 lg:hidden">
           {["v1", "v2 · current", "v3"].map((chip) => {
             const key = chip.split(" ")[0];
             const active = selectedRound === key;
@@ -724,11 +740,19 @@ function ProjectAnalyticsContent({
                 <div className="rounded-[16px] bg-[#e7dffa] p-5 lg:p-6 flex flex-col justify-between">
                   <div>
                     <h3 className="text-[21px] font-semibold leading-[1.2] text-[#0e1116] lg:text-[25px]">
-                      Compare scores
-                      <br className="hidden lg:inline" /> by device.
+                      <span className="lg:hidden">Compare device scores.</span>
+                      <span className="hidden lg:inline">
+                        Compare scores
+                        <br /> by device.
+                      </span>
                     </h3>
                     <p className="mt-2 text-[12px] text-[#4a515c]">
-                      Responsiveness &middot; mean score
+                      <span className="lg:hidden">
+                        Responsiveness is 0.6 lower on mobile.
+                      </span>
+                      <span className="hidden lg:inline">
+                        Responsiveness &middot; mean score
+                      </span>
                     </p>
                   </div>
 
@@ -736,37 +760,56 @@ function ProjectAnalyticsContent({
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-medium text-[#0e1116] lg:text-[12px]">
-                          Desktop &middot; n = 23
+                          <span className="lg:hidden">Desktop &middot; n=23</span>
+                          <span className="hidden lg:inline">
+                            Desktop &middot; n = 23
+                          </span>
                         </span>
-                        <span className="text-[14px] font-semibold text-[#0e1116] lg:text-[22px]">
+                        <span className="hidden lg:inline text-[22px] font-semibold text-[#0e1116]">
                           4.5
                         </span>
                       </div>
-                      <div className="mt-1.5 h-[7px] w-full overflow-hidden rounded-[4px] bg-white">
-                        <div className="h-full w-[90%] rounded-[4px] bg-[#0e1116]" />
+                      <div className="mt-1.5 flex items-center gap-3 lg:block">
+                        <div className="h-[7px] flex-1 overflow-hidden rounded-[4px] bg-white">
+                          <div className="h-full w-[90%] rounded-[4px] bg-[#0e1116]" />
+                        </div>
+                        <span className="lg:hidden text-[14px] font-semibold text-[#0e1116]">
+                          4.5
+                        </span>
                       </div>
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-medium text-[#0e1116] lg:text-[12px]">
-                          Mobile &middot; n = 19
+                          <span className="lg:hidden">Mobile &middot; n=19</span>
+                          <span className="hidden lg:inline">
+                            Mobile &middot; n = 19
+                          </span>
                         </span>
-                        <span className="text-[14px] font-semibold text-[#0e1116] lg:text-[22px]">
+                        <span className="hidden lg:inline text-[22px] font-semibold text-[#0e1116]">
                           3.9
                         </span>
                       </div>
-                      <div className="mt-1.5 h-[7px] w-full overflow-hidden rounded-[4px] bg-white">
-                        <div className="h-full w-[78%] rounded-[4px] bg-[#0e1116]" />
+                      <div className="mt-1.5 flex items-center gap-3 lg:block">
+                        <div className="h-[7px] flex-1 overflow-hidden rounded-[4px] bg-white">
+                          <div className="h-full w-[78%] rounded-[4px] bg-[#0e1116]" />
+                        </div>
+                        <span className="lg:hidden text-[14px] font-semibold text-[#0e1116]">
+                          3.9
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   <div className="mt-5 text-[10px] text-[#4a515c] lg:text-[13px] lg:font-medium lg:text-[#0e1116]">
-                    <p>Mobile scores 0.6 lower than desktop.</p>
-                    <p className="hidden lg:block">
-                      UX: desktop 4.5 / mobile 4.3
+                    <p className="lg:hidden">
+                      Automated speed: 92/100 &middot; sample, not a rating
                     </p>
+                    <div className="hidden lg:block">
+                      <p>Mobile scores 0.6 lower than desktop.</p>
+                      <p>UX: desktop 4.5 / mobile 4.3</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -887,29 +930,52 @@ function ProjectAnalyticsContent({
                     </div>
                   </div>
 
-                  <div className="space-y-3 lg:space-y-0 lg:divide-y lg:divide-[#e4e2db]">
+                  <div className="lg:hidden space-y-3">
+                    {LUMEN_NOTES.slice(0, 2).map((note) => (
+                      <div
+                        key={note.id}
+                        className="rounded-[12px] bg-white p-4"
+                      >
+                        <div className="flex items-center justify-between text-[10px] text-[#4a515c]">
+                          <span className="font-medium">
+                            {note.device} &middot; {note.role}
+                            {note.verified ? " · Verified" : ""}
+                          </span>
+                          <span className="text-[11px] font-semibold text-[#0e1116]">
+                            {note.score}/5
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[12px] font-medium text-[#0e1116]">
+                          {note.positive}
+                        </p>
+                        <p className="mt-3 text-[11px] font-normal text-[#4a515c]">
+                          Improve: {note.improve}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="hidden lg:block lg:divide-y lg:divide-[#e4e2db]">
                     {filteredNotes.map((note) => {
                       const isFlagged = flaggedNotes.includes(note.id);
                       return (
                         <div
                           key={note.id}
-                          className="rounded-[12px] bg-white p-4 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-2.5"
+                          className="lg:px-0 lg:py-2.5"
                         >
-                          <div className="flex flex-wrap items-center justify-start gap-1.5 text-[10px] lg:text-[9px] font-semibold text-[#4a515c]">
+                          <div className="flex flex-wrap items-center justify-start gap-1.5 text-[9px] font-semibold text-[#4a515c]">
                             <span>
                               {note.device.toUpperCase()} &middot;{" "}
                               {note.role.toUpperCase()}
                               {note.verified ? " · VERIFIED" : ""} &middot;{" "}
                               {note.score} / 5
                             </span>
-                            <span className="hidden lg:inline" aria-hidden="true">
-                              &middot;
-                            </span>
+                            <span aria-hidden="true">&middot;</span>
                             <button
                               type="button"
                               onClick={() => toggleFlag(note.id)}
                               className={cn(
-                                "hidden lg:inline cursor-pointer",
+                                "cursor-pointer",
                                 isFlagged
                                   ? "text-[#be3a22]"
                                   : "hover:text-[#0e1116]"
@@ -918,7 +984,7 @@ function ProjectAnalyticsContent({
                               {isFlagged ? "Flagged" : "Flag suspicious"}
                             </button>
                           </div>
-                          <p className="mt-1.5 text-[12px] font-medium text-[#0e1116] lg:text-[11px] lg:font-normal">
+                          <p className="mt-1.5 text-[11px] font-normal text-[#0e1116]">
                             +&nbsp;&nbsp;{note.positive}
                           </p>
                           <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[#4a515c]">

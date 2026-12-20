@@ -103,14 +103,12 @@ function ReviewerReturnContent({
             onSubmit={handleSubmit}
             className="rounded-[16px] bg-white p-6 sm:p-7 space-y-5"
           >
-            <div>
-              <h2 className="text-[24px] font-semibold leading-[1.35] text-[#0e1116]">
-                Your impression
-              </h2>
-              <p className="mt-1 text-[13px] font-medium leading-[1.45] text-[#0f7b55]">
-                5 of 5 rated &middot; Google connected
-              </p>
-            </div>
+            <h2 className="text-[24px] font-semibold leading-[1.35] text-[#0e1116]">
+              Your impression
+            </h2>
+            <p className="text-[13px] font-medium leading-[1.45] text-[#0f7b55]">
+              5 of 5 rated &middot; Google connected
+            </p>
 
             <div className="space-y-4">
               {PILLARS.map((pillar) => {
@@ -157,12 +155,12 @@ function ReviewerReturnContent({
               >
                 Your note &middot; Optional
               </label>
-              <input
+              <textarea
                 id="preserved-note"
-                type="text"
+                rows={2}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full rounded-[8px] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+                className="w-full resize-none rounded-[8px] bg-[#f5f4f0] p-3.5 text-[14px] leading-[1.45] text-[#0e1116] min-h-[50px] [field-sizing:content] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
               />
             </div>
 

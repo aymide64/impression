@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BrandHeader } from "@/components/shared/brand-header";
@@ -30,7 +29,7 @@ async function ReviewerSignInContent({
           {project.name} &middot; Round 02
         </p>
 
-        <div className="rounded-[8px] bg-[#e7dffa] p-3">
+        <div className="rounded-[8px] bg-[#e6eaff] p-3">
           <p className="text-[11px] font-semibold leading-[1.45] text-[#0e1116]">
             LAST STEP / SIGN IN TO SUBMIT
           </p>
@@ -76,16 +75,9 @@ async function ReviewerSignInContent({
 
           <Link
             href={`/review/${project.slug}/return`}
-            className="flex h-[48px] w-full items-center justify-center gap-3 rounded-[10px] bg-[#d8f36a] px-4 text-[14px] font-semibold text-[#0e1116] transition-colors hover:bg-[#cde95a]"
+            className="flex h-[48px] w-full items-center justify-center rounded-[10px] bg-[#d8f36a] px-4 text-[14px] font-semibold text-[#0e1116] transition-colors hover:bg-[#cde95a]"
           >
-            <Image
-              src="/icons/google.svg"
-              alt=""
-              width={22}
-              height={22}
-              unoptimized
-            />
-            <span>Continue with Google</span>
+            Continue with Google
           </Link>
 
           <Button variant="outline" asChild className="h-[48px] w-full">

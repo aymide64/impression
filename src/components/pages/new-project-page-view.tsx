@@ -26,11 +26,11 @@ export function NewProjectPageView({
   initialUnreachable?: boolean;
 }) {
   const router = useRouter();
-  const [url, setUrl] = useState("https://lumen-bank.vercel.app");
-  const [title, setTitle] = useState("Lumen Banking Redesign");
-  const [focus, setFocus] = useState(
-    "Check out the onboarding flow and mobile layout"
+  const [url, setUrl] = useState(
+    initialUnreachable ? "https://lumen-bank.vercel.app" : ""
   );
+  const [title, setTitle] = useState("");
+  const [focus, setFocus] = useState("");
   const [projectType, setProjectType] =
     useState<(typeof PROJECT_TYPES)[number]>("Web App");
   const [unreachable, setUnreachable] = useState(initialUnreachable);
@@ -222,8 +222,9 @@ export function NewProjectPageView({
                 id="project-url"
                 type="text"
                 value={url}
+                placeholder="Your Project URL"
                 onChange={(e) => setUrl(e.target.value)}
-                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] placeholder:text-[#4a515c]/60 focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
               />
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 {["Reachable", "Embeds inline", "Preview found"].map(
@@ -252,8 +253,9 @@ export function NewProjectPageView({
                 type="text"
                 required
                 value={title}
+                placeholder="Your Project Title"
                 onChange={(e) => setTitle(e.target.value)}
-                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] placeholder:text-[#4a515c]/60 focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
               />
             </div>
 
@@ -268,8 +270,9 @@ export function NewProjectPageView({
                 id="project-focus"
                 type="text"
                 value={focus}
+                placeholder="e.g. check out the onboarding flow and mobile layout"
                 onChange={(e) => setFocus(e.target.value)}
-                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
+                className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] placeholder:text-[#4a515c]/60 focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
               />
             </div>
 

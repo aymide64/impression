@@ -47,6 +47,7 @@ function ReviewProjectContent({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(true);
   const [mobileNotesOpen, setMobileNotesOpen] = useState(false);
   const [sheetDragY, setSheetDragY] = useState(0);
+  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
   const dragStartYRef = useRef<number | null>(null);
 
   const [scores, setScores] = useState<Record<string, number>>({
@@ -70,7 +71,6 @@ function ReviewProjectContent({
   const [stoodOut, setStoodOut] = useState("");
   const [toImprove, setToImprove] = useState("");
 
-  const ratedCount = Object.values(scores).filter((v) => v > 0).length;
   const mobileRatedCount = Object.values(mobileScores).filter((v) => v > 0).length;
 
   const toggleTag = (tag: string) => {
@@ -81,6 +81,7 @@ function ReviewProjectContent({
 
   const handleDragStart = (clientY: number) => {
     dragStartYRef.current = clientY;
+    setIsDraggingSheet(true);
   };
 
   const handleDragMove = (clientY: number) => {
@@ -96,6 +97,7 @@ function ReviewProjectContent({
       setMobileSheetOpen(false);
     }
     dragStartYRef.current = null;
+    setIsDraggingSheet(false);
     setSheetDragY(0);
   };
 
@@ -424,10 +426,9 @@ function ReviewProjectContent({
               style={{
                 transform:
                   sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
-                transition:
-                  dragStartYRef.current === null
-                    ? "transform 0.2s ease-out"
-                    : undefined,
+                transition: !isDraggingSheet
+                  ? "transform 0.2s ease-out"
+                  : undefined,
               }}
               className="max-h-[86vh] overflow-y-auto rounded-t-[24px] bg-[#f5f4f0] px-6 pb-8 pt-2.5"
             >

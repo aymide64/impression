@@ -30,7 +30,7 @@ function LeftArrow() {
 export default function AuthPage() {
   return (
     <div className="min-h-screen bg-[#f5f4f0] lg:grid lg:grid-cols-[744fr_696fr]">
-      <section className="flex flex-col bg-[#e7dffa] px-6 py-8 sm:px-12 sm:py-12 lg:px-16 lg:pt-[56px] lg:pb-[53px]">
+      <section className="hidden lg:flex flex-col bg-[#e7dffa] px-6 py-8 sm:px-12 sm:py-12 lg:px-16 lg:pt-[56px] lg:pb-[53px]">
         <div className="mx-auto flex w-full max-w-[616px] flex-1 flex-col">
           <div>
             <ImpressionLogo href="/" compact className="md:hidden" />
@@ -94,8 +94,8 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section className="flex flex-col px-6 py-10 sm:px-12 lg:px-[88px] lg:pt-[54px] lg:pb-[52px]">
-        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col">
+      <section className="flex min-h-screen lg:min-h-0 flex-col px-6 py-8 sm:px-12 sm:py-10 lg:px-[88px] lg:pt-[54px] lg:pb-[52px]">
+        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-between lg:justify-start">
           <div>
             <Link
               href="/"
@@ -106,7 +106,7 @@ export default function AuthPage() {
             </Link>
           </div>
 
-          <div className="mt-12 lg:mt-[174px]">
+          <div className="my-8 lg:my-0 lg:mt-[174px]">
             <p className="text-[11px] font-semibold leading-[1.25] text-[#0e1116]">
               OWNER SIGN-IN
             </p>
@@ -149,7 +149,7 @@ export default function AuthPage() {
             </p>
           </div>
 
-          <div className="mt-12 lg:mt-[100px]">
+          <div className="lg:mt-[100px]">
             <p className="text-[13px] font-normal leading-[1.5] text-[#4a515c]">
               Your Google account is used for sign-in only.
               <br />

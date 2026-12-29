@@ -24,7 +24,7 @@ function StartNewRoundContent({
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/projects/${project.id}/analytics`);
+    router.push(`/projects/${project.id}/analytics?state=new-round`);
   };
 
   return (

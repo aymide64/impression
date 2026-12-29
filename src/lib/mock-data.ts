@@ -36,6 +36,7 @@ export interface TagShare {
   label: string;
   percent: number;
   positive: boolean;
+  countText?: string;
 }
 
 export interface ReviewerNote {
@@ -88,7 +89,7 @@ export const PROJECTS: ProjectSummary[] = [
     symbol: "◈",
     symbolBg: "lilac",
     focusNote: "Review case study readability and navigation.",
-    daysCollecting: 8,
+    daysCollecting: 9,
     speedScore: 89,
     requireGoogleToSubmit: false,
     publicProofEnabled: true,
@@ -110,7 +111,7 @@ export const PROJECTS: ProjectSummary[] = [
     symbol: "✓",
     symbolBg: "lilac",
     focusNote: "Test creating and assigning your first task.",
-    daysCollecting: 4,
+    daysCollecting: 3,
     speedScore: 85,
     requireGoogleToSubmit: false,
     publicProofEnabled: false,
@@ -269,6 +270,188 @@ export const QUOTABLE_CLAIMS = [
   "93% scored UI quality 4/5 or higher; 74% cited “Clean UI”.",
   "Mobile responsiveness improved from 3.1 to 3.9 (+26%).",
   "88% rated the project 4/5 or higher overall.",
+];
+
+export const TASKWELL_PILLARS: PillarMetric[] = [
+  {
+    label: "UI",
+    score: 4.1,
+    approval: 86,
+    previousScore: 4.1,
+    deltaPercent: "6 of 7",
+  },
+  {
+    label: "UX",
+    score: 3.9,
+    approval: 71,
+    previousScore: 3.9,
+    deltaPercent: "5 of 7",
+  },
+  {
+    label: "Functionality",
+    score: 4.0,
+    approval: 71,
+    previousScore: 4.0,
+    deltaPercent: "5 of 7",
+  },
+  {
+    label: "Responsiveness",
+    score: 3.6,
+    approval: 57,
+    previousScore: 3.6,
+    deltaPercent: "4 of 7",
+    highlightLilac: true,
+  },
+];
+
+export const TASKWELL_TAGS: TagShare[] = [
+  { label: "Clean UI", percent: 57, countText: "4 of 7", positive: true },
+  {
+    label: "Easy to navigate",
+    percent: 57,
+    countText: "4 of 7",
+    positive: true,
+  },
+  {
+    label: "Fast & smooth",
+    percent: 43,
+    countText: "3 of 7",
+    positive: true,
+  },
+  {
+    label: "Mobile issues",
+    percent: 29,
+    countText: "2 of 7",
+    positive: false,
+  },
+  {
+    label: "Confusing layout",
+    percent: 14,
+    countText: "1 of 7",
+    positive: false,
+  },
+  {
+    label: "Broken feature",
+    percent: 0,
+    countText: "0 of 7",
+    positive: false,
+  },
+];
+
+export const TASKWELL_NOTES: ReviewerNote[] = [
+  {
+    id: "tw-1",
+    device: "Mobile",
+    role: "Developer",
+    verified: true,
+    score: 3,
+    positive: "Adding a task is quick.",
+    improve: "The date picker is hard to reach on a phone.",
+  },
+  {
+    id: "tw-2",
+    device: "Desktop",
+    role: "Designer",
+    verified: true,
+    score: 4,
+    positive: "Clean board and clear labels.",
+    improve: "Empty lists need a hint.",
+  },
+  {
+    id: "tw-3",
+    device: "Desktop",
+    role: "General User",
+    verified: false,
+    score: 5,
+    positive: "I understood it straight away.",
+    improve: "Let me sort by due date.",
+  },
+];
+
+export const NORTHWIND_PILLARS: PillarMetric[] = [
+  {
+    label: "UI",
+    score: 4.5,
+    approval: 89,
+    previousScore: 4.5,
+    deltaPercent: "",
+  },
+  {
+    label: "UX",
+    score: 4.2,
+    approval: 78,
+    previousScore: 4.2,
+    deltaPercent: "",
+  },
+  {
+    label: "Functionality",
+    score: 4.4,
+    approval: 83,
+    previousScore: 4.4,
+    deltaPercent: "",
+  },
+  {
+    label: "Responsiveness",
+    score: 3.9,
+    approval: 67,
+    previousScore: 3.9,
+    deltaPercent: "",
+    highlightLilac: true,
+  },
+];
+
+export const NORTHWIND_TAGS: TagShare[] = [
+  { label: "Clean UI", percent: 61, positive: true },
+  { label: "Easy to navigate", percent: 50, positive: true },
+  { label: "Fast & smooth", percent: 33, positive: true },
+  { label: "Mobile issues", percent: 28, positive: false },
+  { label: "Confusing layout", percent: 17, positive: false },
+  { label: "Broken feature", percent: 6, positive: false },
+];
+
+export const NORTHWIND_NOTES: ReviewerNote[] = [
+  {
+    id: "nw-1",
+    device: "Desktop",
+    role: "Designer",
+    verified: true,
+    score: 5,
+    positive: "The case studies are easy to scan.",
+    improve: "Show your role on each project.",
+  },
+  {
+    id: "nw-2",
+    device: "Mobile",
+    role: "Client",
+    verified: true,
+    score: 3,
+    positive: "I found the contact link quickly.",
+    improve: "Images load slowly on my phone.",
+  },
+  {
+    id: "nw-3",
+    device: "Desktop",
+    role: "Developer",
+    verified: true,
+    score: 4,
+    positive: "Smooth page changes.",
+    improve: "Add links to the live work.",
+  },
+  {
+    id: "nw-4",
+    device: "Mobile",
+    role: "General User",
+    verified: false,
+    score: 4,
+    positive: "Calm and easy to read.",
+    improve: "The menu text is small.",
+  },
+];
+
+export const NORTHWIND_CLAIMS = [
+  "Rated 4.3/5 overall from 18 impressions, including 14 verified.",
+  "89% scored UI quality 4/5 or higher; 61% cited “Clean UI”.",
+  "83% rated the project 4/5 or higher overall.",
 ];
 
 export const QUICK_REVIEW_TAGS = [

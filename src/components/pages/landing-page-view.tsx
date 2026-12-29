@@ -158,7 +158,6 @@ const DRAWER_TAGS = [
 
 export default function LandingPageView() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [previewScale, setPreviewScale] = useState(1);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const [scores, setScores] = useState<Record<string, number>>(() =>
@@ -181,16 +180,6 @@ export default function LandingPageView() {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  function handleCopyLink() {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard
-        .writeText("https://impression.app/p/lumen-banking")
-        .catch(() => {});
-    }
-    setCopiedLink(true);
-    window.setTimeout(() => setCopiedLink(false), 1800);
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f5f4f0] text-[#0e1116]">
@@ -410,13 +399,12 @@ export default function LandingPageView() {
                         impression.app/p/lumen-banking
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyLink}
-                      className="h-[44px] shrink-0 rounded-[10px] bg-[#d8f36a] px-4 text-[13px] font-semibold text-[#0e1116] transition-colors hover:bg-[#cde95a] md:h-[40px] md:w-[106px] md:text-[14px]"
+                    <div
+                      aria-hidden="true"
+                      className="flex h-[44px] shrink-0 select-none items-center justify-center rounded-[10px] bg-[#d8f36a] px-4 text-[13px] font-semibold text-[#0e1116] md:h-[40px] md:w-[106px] md:text-[14px]"
                     >
-                      {copiedLink ? "Copied" : "Copy link"}
-                    </button>
+                      Copy link
+                    </div>
                   </div>
 
                   <div className="overflow-hidden rounded-[12px] bg-white md:hidden">
@@ -831,16 +819,13 @@ export default function LandingPageView() {
                   })}
                 </div>
 
-                <Button
-                  variant="accent"
-                  asChild
-                  className="mt-4 h-[52px] w-full rounded-[10px] md:h-[48px]"
+                <div
+                  aria-hidden="true"
+                  className="mt-4 flex h-[52px] w-full select-none items-center justify-center gap-2 rounded-[10px] bg-[#d8f36a] px-4 py-[10px] text-[14px] font-semibold text-[#0e1116] md:h-[48px]"
                 >
-                  <Link href="/review/lumen-banking">
-                    <span>Submit impression</span>
-                    <UpRightArrow className="size-[11px]" />
-                  </Link>
-                </Button>
+                  <span>Submit impression</span>
+                  <UpRightArrow className="size-[11px]" />
+                </div>
               </div>
 
               <div className="rounded-[16px] bg-[#0e1116] p-5 text-white sm:p-7">

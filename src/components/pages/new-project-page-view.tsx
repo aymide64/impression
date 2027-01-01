@@ -11,6 +11,7 @@ import {
   RightArrowGlyph,
   UpRightArrowGlyph,
 } from "@/components/shared/glyphs";
+import { createNewProject } from "@/lib/project-store";
 import { cn } from "@/lib/utils";
 
 const PROJECT_TYPES = [
@@ -44,7 +45,13 @@ export function NewProjectPageView({
       setUnreachable(true);
       return;
     }
-    router.push("/projects/lumen-banking/ready");
+    const created = createNewProject({
+      url,
+      title,
+      focus,
+      type: projectType,
+    });
+    router.push(`/projects/${created.id}/ready`);
   };
 
   if (unreachable) {
@@ -113,7 +120,13 @@ export function NewProjectPageView({
                 onClick={() => {
                   if (isUrlValid && !url.includes("broken") && !url.includes("unreachable")) {
                     setUnreachable(false);
-                    router.push("/projects/lumen-banking/ready");
+                    const created = createNewProject({
+                      url,
+                      title,
+                      focus,
+                      type: projectType,
+                    });
+                    router.push(`/projects/${created.id}/ready`);
                   }
                 }}
                 className="h-[48px] flex-1"

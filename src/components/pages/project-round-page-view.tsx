@@ -6,7 +6,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { BrandHeader } from "@/components/shared/brand-header";
 import { LeftArrowGlyph } from "@/components/shared/glyphs";
-import { getProjectByIdOrSlug } from "@/lib/mock-data";
+import {
+  formatRoundLabel,
+  startProjectNewRound,
+  useStoredProject,
+  type StoredProject,
+} from "@/lib/project-store";
 
 function StartNewRoundContent({
   params,
@@ -14,22 +19,48 @@ function StartNewRoundContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const router = useRouter();
-  const project = getProjectByIdOrSlug(id);
+  const project = useStoredProject(id);
 
-  const [roundName, setRoundName] = useState("Round 03");
+  return (
+    <StartNewRoundInner
+      key={`${project.id}-${project.currentRoundNumber}`}
+      project={project}
+    />
+  );
+}
+
+function StartNewRoundInner({ project }: { project: StoredProject }) {
+  const router = useRouter();
+  const currentRoundNumber = project.currentRoundNumber;
+  const nextRoundNumber = currentRoundNumber + 1;
+  const currentRoundLabel = formatRoundLabel(currentRoundNumber);
+  const nextRoundLabel = formatRoundLabel(nextRoundNumber);
+  const currentRoundSnapshot = project.rounds[currentRoundNumber];
+  const currentScore =
+    currentRoundSnapshot?.overallScore ?? project.overallScore;
+  const currentTotal =
+    currentRoundSnapshot?.totalImpressions ?? project.totalImpressions;
+  const currentVerified =
+    currentRoundSnapshot?.verifiedImpressions ?? project.verifiedImpressions;
+
+  const [roundName, setRoundName] = useState(nextRoundLabel);
   const [changesNote, setChangesNote] = useState(
     "Updated mobile navigation and tap targets"
   );
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/projects/${project.id}/analytics?state=new-round`);
+    startProjectNewRound(project.id, { roundName, changesNote });
+    router.push(`/projects/${project.id}/analytics`);
   };
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
-      <BrandHeader rightLabel="PROJECT WORKSPACE" surface="white" borderBottom={false} />
+      <BrandHeader
+        rightLabel="PROJECT WORKSPACE"
+        surface="white"
+        borderBottom={false}
+      />
 
       <main className="mx-auto max-w-[1088px] px-6 py-10 sm:py-14 space-y-6">
         <Link
@@ -41,7 +72,7 @@ function StartNewRoundContent({
         </Link>
 
         <h1 className="text-[36px] font-semibold leading-[1.1] text-[#0e1116] sm:text-[48px]">
-          Ready for round 03?
+          Ready for {nextRoundLabel.toLowerCase()}?
         </h1>
 
         <p className="text-[15px] font-normal leading-[1.45] text-[#4a515c] sm:text-[16px]">
@@ -51,21 +82,20 @@ function StartNewRoundContent({
 
         <div className="rounded-[16px] bg-[#0e1116] p-6 text-white space-y-3">
           <p className="text-[11px] font-semibold leading-[1.45]">
-            ROUND 02 / CURRENTLY COLLECTING
+            {currentRoundLabel.toUpperCase()} / CURRENTLY COLLECTING
           </p>
           <p className="text-[44px] font-semibold leading-[1.1] sm:text-[56px]">
-            {project.overallScore.toFixed(1)} / 5
+            {currentTotal > 0 ? `${currentScore.toFixed(1)} / 5` : "— / 5"}
           </p>
           <p className="text-[14px] font-normal text-white">
-            {project.totalImpressions} total impressions &middot;{" "}
-            {project.verifiedImpressions} verified
+            {currentTotal} total impressions &middot; {currentVerified} verified
           </p>
           <p className="pt-1 text-[18px] font-semibold">
             Retained in your round history
           </p>
           <p className="text-[14px] font-normal text-white">
-            Ratings, notes and counts stay available. Round 02 stops collecting
-            only when you confirm.
+            Ratings, notes and counts stay available. {currentRoundLabel} stops
+            collecting only when you confirm.
           </p>
         </div>
 
@@ -119,16 +149,16 @@ function StartNewRoundContent({
           </div>
 
           <p className="text-[14px] font-medium text-[#0e1116]">
-            Your public page stays on Round 02 until you choose to publish the
-            new round.
+            Your public page stays on {currentRoundLabel} until you choose to
+            publish the new round.
           </p>
 
           <Button type="submit" variant="accent" className="h-[48px] w-full">
-            Start round 03
+            Start {nextRoundLabel.toLowerCase()}
           </Button>
           <Button variant="outline" asChild className="h-[48px] w-full">
             <Link href={`/projects/${project.id}/analytics`}>
-              Keep collecting in round 02
+              Keep collecting in {currentRoundLabel.toLowerCase()}
             </Link>
           </Button>
         </form>

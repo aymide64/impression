@@ -9,7 +9,12 @@ import {
   CheckGlyph,
   UpRightArrowGlyph,
 } from "@/components/shared/glyphs";
-import { getProjectByIdOrSlug } from "@/lib/mock-data";
+import {
+  formatRoundLabel,
+  submitProjectImpression,
+  useProjectStore,
+  useStoredProject,
+} from "@/lib/project-store";
 import { cn } from "@/lib/utils";
 
 const PILLARS = [
@@ -29,20 +34,41 @@ function ReviewerReturnContent({
 }) {
   const { slug } = use(params);
   const router = useRouter();
-  const project = getProjectByIdOrSlug(slug);
+  const project = useStoredProject(slug);
+  const store = useProjectStore();
+  const draft = store.drafts[project.slug];
 
   const [scores, setScores] = useState<Record<string, number>>({
-    ui: 4,
-    ux: 5,
-    functionality: 4,
-    responsiveness: 4,
-    overall: 4,
+    ui: draft?.ui ?? 4,
+    ux: draft?.ux ?? 5,
+    functionality: draft?.functionality ?? 4,
+    responsiveness: draft?.responsiveness ?? 4,
+    overall: draft?.overall ?? 4,
   });
-  const [note, setNote] = useState("Strong type hierarchy and spacing.");
+  const [note, setNote] = useState(
+    draft?.stoodOut || "Strong type hierarchy and spacing."
+  );
+
+  const roundLabel = formatRoundLabel(project.currentRoundNumber);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/review/${project.slug}/submitted`);
+    const result = submitProjectImpression(project.id, {
+      ui: scores.ui,
+      ux: scores.ux,
+      functionality: scores.functionality,
+      responsiveness: scores.responsiveness,
+      overall: scores.overall,
+      tags: draft?.tags,
+      stoodOut: note,
+      toImprove: draft?.toImprove,
+      verified: true,
+      device: draft?.device ?? "Desktop",
+      role: draft?.role ?? "Designer",
+    });
+    router.push(
+      `/review/${project.slug}/submitted?score=${result.overall}&round=${result.roundNumber}&verified=1`
+    );
   };
 
   return (
@@ -71,7 +97,7 @@ function ReviewerReturnContent({
               {project.name}
             </h1>
             <p className="text-[14px] font-normal leading-[1.45] text-[#4a515c]">
-              {project.domain} &middot; Round 02
+              {project.domain} &middot; {roundLabel}
             </p>
 
             <div className="rounded-[12px] bg-[#e7dffa] p-5">

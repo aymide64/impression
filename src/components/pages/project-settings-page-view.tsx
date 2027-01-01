@@ -10,7 +10,13 @@ import {
   LeftArrowGlyph,
   UpRightArrowGlyph,
 } from "@/components/shared/glyphs";
-import { getProjectByIdOrSlug } from "@/lib/mock-data";
+import {
+  formatRoundLabel,
+  updateProjectSettingsInStore,
+  useProjectStore,
+  useStoredProject,
+  type StoredProject,
+} from "@/lib/project-store";
 
 function ProjectSettingsContent({
   params,
@@ -18,13 +24,33 @@ function ProjectSettingsContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const project = getProjectByIdOrSlug(id);
+  const project = useStoredProject(id);
+
+  return (
+    <ProjectSettingsInner
+      key={`${project.id}-${project.currentRoundNumber}-${project.publishedRoundNumber}`}
+      project={project}
+    />
+  );
+}
+
+function ProjectSettingsInner({ project }: { project: StoredProject }) {
+  const store = useProjectStore();
+  const initialExcluded = store.excludedEntries[project.id] ?? true;
+
+  const publishedRoundNumber = project.publishedRoundNumber || project.currentRoundNumber;
+  const publishedSnapshot =
+    project.rounds[publishedRoundNumber] ??
+    project.rounds[project.currentRoundNumber];
+  const pubTotal = publishedSnapshot?.totalImpressions ?? project.totalImpressions;
+  const pubVerified =
+    publishedSnapshot?.verifiedImpressions ?? project.verifiedImpressions;
 
   const [title, setTitle] = useState(project.name);
   const [url, setUrl] = useState(project.url);
   const [projectType, setProjectType] = useState(project.type);
   const [focus, setFocus] = useState(
-    "Check the onboarding flow and mobile layout"
+    project.focusNote || "Check the onboarding flow and mobile layout"
   );
   const [collectImpressions, setCollectImpressions] = useState(
     project.collectImpressions
@@ -35,13 +61,21 @@ function ProjectSettingsContent({
   const [publishResults, setPublishResults] = useState(
     project.publicProofEnabled
   );
-  const [publishedRound, setPublishedRound] = useState(
-    "Round 02 · 42 total · 34 verified"
-  );
-  const [entryExcluded, setEntryExcluded] = useState(true);
+  const [selectedPublishedRound, setSelectedPublishedRound] =
+    useState<number>(publishedRoundNumber);
+  const [entryExcluded, setEntryExcluded] = useState(initialExcluded);
   const [saved, setSaved] = useState(false);
 
-  const includedCount = entryExcluded ? 42 : 43;
+  const selectedSnapshot =
+    project.rounds[selectedPublishedRound] ?? publishedSnapshot;
+  const displayRoundTotal = selectedSnapshot?.totalImpressions ?? pubTotal;
+  const displayRoundVerified =
+    selectedSnapshot?.verifiedImpressions ?? pubVerified;
+  const publishedRoundLabel = `${formatRoundLabel(selectedPublishedRound)} · ${displayRoundTotal} total · ${displayRoundVerified} verified`;
+
+  const baseIncluded = Math.max(0, pubTotal);
+  const includedCount = entryExcluded ? baseIncluded : baseIncluded + 1;
+  const totalSavedEntries = baseIncluded + 1;
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
@@ -132,7 +166,9 @@ function ProjectSettingsContent({
                 Project type
               </label>
               <div className="relative flex w-full items-center rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116]">
-                <span>Web app</span>
+                <span>
+                  {projectType === "Web App" ? "Web app" : projectType}
+                </span>
                 <span
                   aria-hidden="true"
                   className="ml-[96px] -mt-1 text-[14px] leading-none text-[#0e1116]"
@@ -153,7 +189,9 @@ function ProjectSettingsContent({
                   }
                   className="absolute inset-0 size-full cursor-pointer opacity-0"
                 >
-                  <option value="Web App">Web app</option>
+                  <option value={projectType}>
+                    {projectType === "Web App" ? "Web app" : projectType}
+                  </option>
                 </select>
               </div>
             </div>
@@ -245,7 +283,7 @@ function ProjectSettingsContent({
                 Published round
               </label>
               <div className="relative flex w-full items-center rounded-[8px] border border-[#e4e2db] bg-[#f5f4f0] p-3.5 text-[14px] text-[#0e1116]">
-                <span>{publishedRound}</span>
+                <span>{publishedRoundLabel}</span>
                 <span
                   aria-hidden="true"
                   className="ml-5 -mt-1 text-[14px] leading-none text-[#0e1116]"
@@ -254,12 +292,14 @@ function ProjectSettingsContent({
                 </span>
                 <select
                   id="published-round"
-                  value={publishedRound}
-                  onChange={(e) => setPublishedRound(e.target.value)}
+                  value={selectedPublishedRound}
+                  onChange={(e) =>
+                    setSelectedPublishedRound(Number(e.target.value))
+                  }
                   className="absolute inset-0 size-full cursor-pointer opacity-0"
                 >
-                  <option value="Round 02 · 42 total · 34 verified">
-                    Round 02 &middot; 42 total &middot; 34 verified
+                  <option value={selectedPublishedRound}>
+                    {publishedRoundLabel}
                   </option>
                 </select>
               </div>
@@ -318,8 +358,8 @@ function ProjectSettingsContent({
 
           <p className="text-[13px] font-medium text-[#0e1116]">
             {includedCount} included &middot; {entryExcluded ? 1 : 0} excluded
-            &middot; 43 saved entries. Verified: 34 of the {includedCount}{" "}
-            included.
+            &middot; {totalSavedEntries} saved entries. Verified: {pubVerified}{" "}
+            of the {includedCount} included.
           </p>
 
           <p className="text-[13px] text-[#4a515c]">
@@ -337,6 +377,17 @@ function ProjectSettingsContent({
               type="button"
               variant="accent"
               onClick={() => {
+                updateProjectSettingsInStore(project.id, {
+                  name: title,
+                  url,
+                  type: projectType,
+                  focusNote: focus,
+                  collectImpressions,
+                  requireGoogleToSubmit: requireGoogle,
+                  publicProofEnabled: publishResults,
+                  publishedRoundNumber: selectedPublishedRound,
+                  entryExcluded,
+                });
                 setSaved(true);
                 setTimeout(() => setSaved(false), 2000);
               }}

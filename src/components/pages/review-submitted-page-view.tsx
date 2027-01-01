@@ -1,17 +1,32 @@
-import { Suspense } from "react";
+"use client";
+
+import { Suspense, use } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { BrandHeader } from "@/components/shared/brand-header";
 import { CheckGlyph } from "@/components/shared/glyphs";
-import { getProjectByIdOrSlug } from "@/lib/mock-data";
+import { formatRoundLabel, useStoredProject } from "@/lib/project-store";
 
-async function ReviewSubmittedContent({
+function ReviewSubmittedContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const project = getProjectByIdOrSlug(slug);
+  const { slug } = use(params);
+  const searchParams = useSearchParams();
+  const project = useStoredProject(slug);
+
+  const scoreParam = searchParams.get("score");
+  const roundParam = searchParams.get("round");
+  const verifiedParam = searchParams.get("verified");
+
+  const displayScore = scoreParam ? Number(scoreParam) : 4;
+  const displayRoundNumber = roundParam
+    ? Number(roundParam)
+    : project.currentRoundNumber;
+  const roundLabel = formatRoundLabel(displayRoundNumber);
+  const isVerified = verifiedParam === "1" || project.requireGoogleToSubmit;
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
@@ -19,7 +34,7 @@ async function ReviewSubmittedContent({
 
       <main className="mx-auto max-w-[680px] px-6 py-10 sm:py-14 space-y-6">
         <p className="text-[13px] font-medium leading-[1.45] text-[#4a515c]">
-          {project.name} &middot; Round 02
+          {project.name} &middot; {roundLabel}
         </p>
 
         <div className="rounded-[8px] bg-[#dff3ea] p-3">
@@ -41,10 +56,10 @@ async function ReviewSubmittedContent({
 
         <div className="rounded-[16px] bg-[#0e1116] p-6 text-white space-y-4">
           <p className="text-[11px] font-semibold leading-[1.45] text-white">
-            {project.name.toUpperCase()} / ROUND 02
+            {project.name.toUpperCase()} / {roundLabel.toUpperCase()}
           </p>
           <p className="text-[52px] font-semibold leading-[1.1] sm:text-[64px]">
-            4 / 5
+            {Number.isFinite(displayScore) ? displayScore : 4} / 5
           </p>
           <p className="text-[14px] font-normal leading-[1.45] text-white">
             Your overall impression
@@ -52,7 +67,10 @@ async function ReviewSubmittedContent({
           <div className="rounded-[8px] bg-[#dff3ea] p-3">
             <p className="inline-flex items-center gap-2 text-[12px] font-semibold leading-[1.45] text-[#0f7b55]">
               <CheckGlyph className="size-[11px]" />
-              <span>Verified impression &middot; All 5 ratings saved</span>
+              <span>
+                {isVerified ? "Verified impression" : "Impression saved"}{" "}
+                &middot; All 5 ratings saved
+              </span>
             </p>
           </div>
         </div>
@@ -73,8 +91,8 @@ async function ReviewSubmittedContent({
             Want to change something?
           </h2>
           <p className="text-[14px] font-normal leading-[1.45] text-[#4a515c]">
-            Updating your review in Round 02 replaces this impression. It never
-            adds a second entry to the count.
+            Updating your review in {roundLabel} replaces this impression. It
+            never adds a second entry to the count.
           </p>
         </div>
 

@@ -14,7 +14,8 @@ import {
   TripleBarsGlyph,
   UpRightArrowGlyph,
 } from "@/components/shared/glyphs";
-import { PROJECTS, type ProjectSummary, type SignalLevel } from "@/lib/mock-data";
+import { type ProjectSummary, type SignalLevel } from "@/lib/mock-data";
+import { useProjectStore } from "@/lib/project-store";
 import { cn } from "@/lib/utils";
 
 type FilterTab = "all" | "collecting" | "moderate" | "strong";
@@ -42,11 +43,31 @@ function getMobileBadgeText(signal: SignalLevel) {
 }
 
 export default function ProjectsPage() {
+  const { projects } = useProjectStore();
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [sortByScore, setSortByScore] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const filteredProjects = PROJECTS.filter((project) => {
+  const totalProjectsCount = projects.length;
+  const totalImpressionsCount = projects.reduce(
+    (sum, p) => sum + p.totalImpressions,
+    0
+  );
+  const totalVerifiedCount = projects.reduce(
+    (sum, p) => sum + p.verifiedImpressions,
+    0
+  );
+  const collectingCount = projects.filter(
+    (p) => p.signal === "Collecting"
+  ).length;
+  const moderateCount = projects.filter(
+    (p) => p.signal === "Moderate Signal"
+  ).length;
+  const strongCount = projects.filter(
+    (p) => p.signal === "Strong Signal"
+  ).length;
+
+  const filteredProjects = projects.filter((project) => {
     if (activeTab === "collecting") return project.signal === "Collecting";
     if (activeTab === "moderate") return project.signal === "Moderate Signal";
     if (activeTab === "strong") return project.signal === "Strong Signal";
@@ -79,7 +100,8 @@ export default function ProjectsPage() {
             Projects
           </h1>
           <p className="mt-2 text-[13px] font-normal leading-[1.35] text-[#4a515c]">
-            6 projects &middot; 113 total / 86 verified
+            {totalProjectsCount} projects &middot; {totalImpressionsCount} total /{" "}
+            {totalVerifiedCount} verified
           </p>
 
           <Button variant="accent" asChild className="mt-5 h-[46px] w-full">
@@ -88,10 +110,10 @@ export default function ProjectsPage() {
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {[
-              { key: "all" as const, label: "All 6" },
-              { key: "collecting" as const, label: "Collecting 2" },
-              { key: "moderate" as const, label: "Moderate 2" },
-              { key: "strong" as const, label: "Strong 2" },
+              { key: "all" as const, label: `All ${totalProjectsCount}` },
+              { key: "collecting" as const, label: `Collecting ${collectingCount}` },
+              { key: "moderate" as const, label: `Moderate ${moderateCount}` },
+              { key: "strong" as const, label: `Strong ${strongCount}` },
             ].map((chip) => (
               <button
                 key={chip.key}
@@ -144,7 +166,8 @@ export default function ProjectsPage() {
                   <p className="text-[10px] font-medium leading-[1.35] text-[#4a515c]">
                     {project.totalImpressions} total /{" "}
                     {project.verifiedImpressions} verified &middot;{" "}
-                    {project.overallScore}/5 &middot; {project.round}
+                    {project.totalImpressions > 0 ? project.overallScore : "—"}
+                    /5 &middot; {project.round}
                   </p>
                 </div>
               </Link>
@@ -169,7 +192,8 @@ export default function ProjectsPage() {
                 Transparent counts.
               </h1>
               <p className="mt-[11px] text-[14px] font-normal leading-[1.35] text-[#4a515c]">
-                6 projects / 113 total impressions / 86 verified
+                {totalProjectsCount} projects / {totalImpressionsCount} total
+                impressions / {totalVerifiedCount} verified
               </p>
             </div>
 
@@ -185,12 +209,12 @@ export default function ProjectsPage() {
                   WORKSPACE IMPRESSIONS
                 </p>
                 <p className="mt-1 text-[57px] font-semibold leading-[1.15]">
-                  113
+                  {totalImpressionsCount}
                 </p>
               </div>
               <div className="pt-5 text-[16px] font-normal leading-[1.35] text-white">
                 <p>total impressions</p>
-                <p>86 verified</p>
+                <p>{totalVerifiedCount} verified</p>
               </div>
             </div>
 
@@ -210,10 +234,10 @@ export default function ProjectsPage() {
           <div className="mt-[42px] flex items-center justify-between pb-2">
             <div className="flex items-center gap-8">
               {[
-                { key: "all" as const, label: "All projects  6" },
-                { key: "collecting" as const, label: "Collecting 2" },
-                { key: "moderate" as const, label: "Moderate 2" },
-                { key: "strong" as const, label: "Strong 2" },
+                { key: "all" as const, label: `All projects  ${totalProjectsCount}` },
+                { key: "collecting" as const, label: `Collecting ${collectingCount}` },
+                { key: "moderate" as const, label: `Moderate ${moderateCount}` },
+                { key: "strong" as const, label: `Strong ${strongCount}` },
               ].map((tab) => {
                 const isActive = activeTab === tab.key;
                 return (
@@ -305,7 +329,10 @@ export default function ProjectsPage() {
                 </p>
 
                 <p className="text-[16px] font-semibold leading-[1.35] text-[#0e1116]">
-                  {project.overallScore.toFixed(1)} / 5
+                  {project.totalImpressions > 0
+                    ? project.overallScore.toFixed(1)
+                    : "—"}{" "}
+                  / 5
                 </p>
 
                 <div>

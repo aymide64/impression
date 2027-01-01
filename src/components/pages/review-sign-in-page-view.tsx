@@ -1,24 +1,33 @@
-import { Suspense } from "react";
+"use client";
+
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BrandHeader } from "@/components/shared/brand-header";
-import { getProjectByIdOrSlug } from "@/lib/mock-data";
+import {
+  formatRoundLabel,
+  useProjectStore,
+  useStoredProject,
+} from "@/lib/project-store";
 
-const DRAFT_SUMMARY = [
-  { label: "UI", value: "4 / 5" },
-  { label: "UX", value: "5 / 5" },
-  { label: "Functionality", value: "4 / 5" },
-  { label: "Responsiveness", value: "4 / 5" },
-  { label: "Overall", value: "4 / 5" },
-];
-
-async function ReviewerSignInContent({
+function ReviewerSignInContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const project = getProjectByIdOrSlug(slug);
+  const { slug } = use(params);
+  const project = useStoredProject(slug);
+  const store = useProjectStore();
+  const draft = store.drafts[project.slug];
+  const roundLabel = formatRoundLabel(project.currentRoundNumber);
+
+  const summary = [
+    { label: "UI", value: `${draft?.ui ?? 4} / 5` },
+    { label: "UX", value: `${draft?.ux ?? 5} / 5` },
+    { label: "Functionality", value: `${draft?.functionality ?? 4} / 5` },
+    { label: "Responsiveness", value: `${draft?.responsiveness ?? 4} / 5` },
+    { label: "Overall", value: `${draft?.overall ?? 4} / 5` },
+  ];
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
@@ -26,7 +35,7 @@ async function ReviewerSignInContent({
 
       <main className="mx-auto max-w-[680px] px-6 py-10 sm:py-14 space-y-6">
         <p className="text-[13px] font-medium leading-[1.45] text-[#4a515c]">
-          {project.name} &middot; Round 02
+          {project.name} &middot; {roundLabel}
         </p>
 
         <div className="rounded-[8px] bg-[#e6eaff] p-3">
@@ -51,11 +60,11 @@ async function ReviewerSignInContent({
             {project.name}
           </h2>
           <p className="text-[13px] font-medium leading-[1.45] text-[#0f7b55]">
-            Round 02 &middot; All 5 areas rated &middot; Notes saved
+            {roundLabel} &middot; All 5 areas rated &middot; Notes saved
           </p>
 
           <div className="rounded-[10px] bg-[#f5f4f0] p-4 space-y-2.5 text-[14px]">
-            {DRAFT_SUMMARY.map((item) => (
+            {summary.map((item) => (
               <div
                 key={item.label}
                 className="flex items-center justify-between gap-2"

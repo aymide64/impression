@@ -6,7 +6,12 @@ import { useRouter } from "next/navigation";
 import { ChevronRight, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ImpressionLogo } from "@/components/shared/impression-logo";
-import { QUICK_REVIEW_TAGS, getProjectByIdOrSlug } from "@/lib/mock-data";
+import { QUICK_REVIEW_TAGS } from "@/lib/mock-data";
+import {
+  saveReviewerDraft,
+  submitProjectImpression,
+  useStoredProject,
+} from "@/lib/project-store";
 import { cn } from "@/lib/utils";
 
 const PILLARS = [
@@ -41,7 +46,7 @@ function ReviewProjectContent({
 }) {
   const { slug } = use(params);
   const router = useRouter();
-  const project = getProjectByIdOrSlug(slug);
+  const project = useStoredProject(slug);
 
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(true);
@@ -101,12 +106,43 @@ function ReviewProjectContent({
     setSheetDragY(0);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (
+    e: React.FormEvent,
+    deviceSource: "Desktop" | "Mobile" = "Desktop"
+  ) => {
     e.preventDefault();
+    const activeScores = deviceSource === "Mobile" ? mobileScores : scores;
     if (project.requireGoogleToSubmit) {
+      saveReviewerDraft(project.slug, {
+        ui: activeScores.ui,
+        ux: activeScores.ux,
+        functionality: activeScores.functionality,
+        responsiveness: activeScores.responsiveness,
+        overall: activeScores.overall,
+        tags: selectedTags,
+        stoodOut,
+        toImprove,
+        device: deviceSource,
+        role: "General User",
+      });
       router.push(`/review/${project.slug}/sign-in`);
     } else {
-      router.push(`/review/${project.slug}/submitted`);
+      const result = submitProjectImpression(project.id, {
+        ui: activeScores.ui,
+        ux: activeScores.ux,
+        functionality: activeScores.functionality,
+        responsiveness: activeScores.responsiveness,
+        overall: activeScores.overall,
+        tags: selectedTags,
+        stoodOut,
+        toImprove,
+        verified: false,
+        device: deviceSource,
+        role: "General User",
+      });
+      router.push(
+        `/review/${project.slug}/submitted?score=${result.overall}&round=${result.roundNumber}`
+      );
     }
   };
 
@@ -420,7 +456,7 @@ function ReviewProjectContent({
                   e.preventDefault();
                   return;
                 }
-                handleSubmit(e);
+                handleSubmit(e, "Mobile");
               }}
               onClick={(e) => e.stopPropagation()}
               style={{

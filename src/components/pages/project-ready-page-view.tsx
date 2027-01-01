@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { BrandHeader } from "@/components/shared/brand-header";
 import { RightArrowGlyph } from "@/components/shared/glyphs";
-import { getProjectByIdOrSlug } from "@/lib/mock-data";
+import {
+  updateProjectSettingsInStore,
+  useStoredProject,
+} from "@/lib/project-store";
 
 const SHARE_CHANNELS = [
   { label: "WhatsApp", icon: "/icons/whatsapp.svg" },
@@ -23,10 +26,8 @@ function ProjectReadyContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const project = getProjectByIdOrSlug(id);
+  const project = useStoredProject(id);
   const [copied, setCopied] = useState(false);
-  const [requireGoogle, setRequireGoogle] = useState(false);
-  const [publicProof, setPublicProof] = useState(false);
 
   const reviewLink = `impression.app/p/${project.slug}`;
 
@@ -134,8 +135,12 @@ function ProjectReadyContent({
                 </p>
               </div>
               <Switch
-                checked={requireGoogle}
-                onCheckedChange={setRequireGoogle}
+                checked={project.requireGoogleToSubmit}
+                onCheckedChange={(checked) =>
+                  updateProjectSettingsInStore(project.id, {
+                    requireGoogleToSubmit: checked,
+                  })
+                }
                 ariaLabel="Require Google sign-in to submit"
               />
             </div>
@@ -150,8 +155,12 @@ function ProjectReadyContent({
                 </p>
               </div>
               <Switch
-                checked={publicProof}
-                onCheckedChange={setPublicProof}
+                checked={project.publicProofEnabled}
+                onCheckedChange={(checked) =>
+                  updateProjectSettingsInStore(project.id, {
+                    publicProofEnabled: checked,
+                  })
+                }
                 ariaLabel="Public read-only proof card"
               />
             </div>

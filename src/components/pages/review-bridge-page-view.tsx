@@ -1,4 +1,6 @@
-import { Suspense } from "react";
+"use client";
+
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BrandHeader } from "@/components/shared/brand-header";
@@ -6,15 +8,15 @@ import {
   RightArrowGlyph,
   UpRightArrowGlyph,
 } from "@/components/shared/glyphs";
-import { getProjectByIdOrSlug } from "@/lib/mock-data";
+import { formatRoundLabel, useStoredProject } from "@/lib/project-store";
 
-async function ReviewBridgeContent({
+function ReviewBridgeContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const project = getProjectByIdOrSlug(slug);
+  const { slug } = use(params);
+  const project = useStoredProject(slug);
 
   return (
     <div className="min-h-screen bg-[#f5f4f0] text-[#0e1116]">
@@ -67,7 +69,7 @@ async function ReviewBridgeContent({
                   {project.type}
                 </span>
                 <span className="inline-flex h-[28px] items-center rounded-[14px] bg-[#f5f4f0] px-3 text-[11px] font-medium text-[#0e1116]">
-                  Round {project.round}
+                  {formatRoundLabel(project.currentRoundNumber)}
                 </span>
               </div>
 

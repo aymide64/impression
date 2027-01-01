@@ -3,7 +3,7 @@
 import { Suspense, use, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Copy, Menu, X } from "lucide-react";
+import { Check, ChevronLeft, Copy, Link2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceShell } from "@/components/shared/workspace-shell";
 import {
@@ -450,13 +450,13 @@ function ProjectAnalyticsInner({
   const mobileHeader = (
     <div className="relative z-50">
       <div className="flex h-[84px] items-center justify-between px-4">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <Link
             href="/projects"
             aria-label="Back to projects"
             className="inline-flex size-[44px] items-center justify-center text-[#0e1116]"
           >
-            <ArrowLeft className="size-5" />
+            <ChevronLeft className="size-5" />
           </Link>
           <span className="text-[16px] font-semibold text-[#0e1116]">
             Project insights
@@ -468,7 +468,12 @@ function ProjectAnalyticsInner({
           aria-expanded={mobileMenuOpen}
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="inline-flex size-[44px] items-center justify-center rounded-[9px] border border-[#e4e2db] bg-white text-[#0e1116]"
+          className={cn(
+            "inline-flex size-[44px] items-center justify-center rounded-[10px] transition-colors",
+            mobileMenuOpen
+              ? "bg-[#0e1116] text-white"
+              : "border border-[#e4e2db] bg-white text-[#0e1116]"
+          )}
         >
           {mobileMenuOpen ? (
             <X className="size-5" />
@@ -483,20 +488,34 @@ function ProjectAnalyticsInner({
           <div
             aria-hidden="true"
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-x-0 bottom-0 top-[84px] z-40 bg-[#0e1116]/40"
+            className="fixed inset-x-0 bottom-0 top-[84px] z-40 bg-[#0e1116]/45"
           />
-          <div className="absolute inset-x-0 top-[84px] z-50 bg-[#f5f4f0] px-6 pb-6 pt-4 shadow-lg">
+          <div className="absolute inset-x-0 top-[84px] z-50 rounded-b-[20px] bg-[#f5f4f0] px-6 pb-5 pt-2 shadow-lg">
             <p className="text-[10px] font-semibold tracking-[0.04em] text-[#4a515c]">
               THIS PROJECT
             </p>
 
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            {showStartRoundButton && (
+              <button
+                type="button"
+                onClick={handleStartNewRound}
+                className="mt-3 flex h-[46px] w-full items-center justify-center rounded-[10px] bg-[#d8f36a] px-4 text-[14px] font-semibold text-[#0e1116] cursor-pointer"
+              >
+                Start new round
+              </button>
+            )}
+
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => handleCopy("mobile-menu-copy", shareReviewUrl)}
-                className="flex h-[48px] items-center justify-center gap-2 rounded-[10px] bg-[#d8f36a] px-3 text-[13px] font-semibold text-[#0e1116]"
+                className="flex h-[46px] items-center justify-center gap-2 rounded-[10px] border border-[#e4e2db] bg-white px-3 text-[13px] font-semibold text-[#0e1116] cursor-pointer"
               >
-                <Copy className="size-4" />
+                {copiedKey === "mobile-menu-copy" ? (
+                  <Check className="size-4" />
+                ) : (
+                  <Link2 className="size-4" />
+                )}
                 <span>
                   {copiedKey === "mobile-menu-copy"
                     ? "Link copied"
@@ -506,14 +525,14 @@ function ProjectAnalyticsInner({
               <Link
                 href={`/projects/${project.id}/settings`}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex h-[48px] items-center justify-center gap-2 rounded-[10px] border border-[#e4e2db] bg-white px-3 text-[13px] font-semibold text-[#0e1116]"
+                className="flex h-[46px] items-center justify-center gap-2 rounded-[10px] border border-[#e4e2db] bg-white px-3 text-[13px] font-semibold text-[#0e1116]"
               >
                 <HorizontalSlidersGlyph className="size-4" />
                 <span>Project settings</span>
               </Link>
             </div>
 
-            <div className="mt-4 divide-y divide-[#e4e2db]">
+            <div className="mt-3 divide-y divide-[#e4e2db]">
               <a
                 href={project.url}
                 target="_blank"
@@ -532,20 +551,10 @@ function ProjectAnalyticsInner({
                 <span>View public results</span>
                 <span aria-hidden="true">&nearr;</span>
               </Link>
-              {showStartRoundButton && (
-                <button
-                  type="button"
-                  onClick={handleStartNewRound}
-                  className="flex h-[52px] w-full items-center justify-between text-[15px] font-medium text-[#0e1116] cursor-pointer"
-                >
-                  <span>Start new round</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </button>
-              )}
             </div>
 
-            <div className="mt-4 flex items-center gap-3 rounded-[10px] bg-white p-3">
-              <span className="flex size-[40px] shrink-0 items-center justify-center rounded-full bg-[#e7dffa] text-[15px] font-semibold text-[#0e1116]">
+            <div className="mt-2 flex items-center gap-3 rounded-[10px] bg-white p-3">
+              <span className="flex size-[40px] shrink-0 items-center justify-center rounded-full bg-[#efede7] text-[15px] font-semibold text-[#0e1116]">
                 G
               </span>
               <div className="min-w-0">

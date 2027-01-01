@@ -263,7 +263,8 @@ export default function LandingPageView() {
                   </Link>
                 </Button>
                 <p className="text-[12px] leading-[1.4] text-[#4a515c]">
-                  Owners sign in with Google. Reviewers only when required.
+                  Owners sign in with Google. Reviewers only sign in if a
+                  project asks for it.
                 </p>
               </div>
             </div>
@@ -410,12 +411,12 @@ export default function LandingPageView() {
                   <div className="overflow-hidden rounded-[12px] bg-white md:hidden">
                     <div className="flex h-[52px] items-center justify-between bg-[#0e1116] px-4">
                       <ImpressionLogo compact light />
-                      <span className="text-[10px] font-semibold tracking-[0.04em] text-white">
+                      <span className="text-[10px] font-semibold tracking-[0.04em] text-[#d8f36a]">
                         REVIEWING
                       </span>
                     </div>
 
-                    <div className="relative h-[508px] overflow-hidden bg-white px-5 pt-5">
+                    <div className="overflow-hidden bg-white px-5 pt-5">
                       <p className="text-[28px] font-bold leading-[1.2] text-[#067b58]">
                         lumen
                       </p>
@@ -426,34 +427,29 @@ export default function LandingPageView() {
                         Open an account
                       </div>
 
-                      <div className="mt-5 rounded-t-[18px] bg-[#dff3ea] p-6">
-                        <p className="text-[13px] text-[#067b58]">
+                      <div className="mt-5 rounded-t-[26px] bg-[#dff3ea] px-6 pb-5 pt-6">
+                        <p className="text-[13px] font-medium text-[#067b58]">
                           Your balance
                         </p>
                         <p className="mt-2 text-[34px] font-semibold leading-[1.15] text-[#0e1116]">
                           $12,480.20
                         </p>
-                        <div className="mt-5 space-y-3 border-t border-[#e4e2db] pt-3 text-[13px] font-medium text-[#0e1116]">
-                          <div className="flex justify-between">
-                            <span>Invoice paid</span>
-                            <span>+$2,400</span>
+                        <div className="mt-5 border-t border-[#d5e8df] pt-4">
+                          <div className="rounded-full bg-[#0e1116] px-4 py-2.5 text-white">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5 text-[14px] font-semibold text-[#efede7]">
+                                <MessageSquare className="size-4 text-[#efede7]" />
+                                <span>Leave impression</span>
+                              </div>
+                              <span className="rounded-full bg-[#d8f36a] px-2.5 py-1 text-[11px] font-semibold text-[#0e1116]">
+                                5 ratings
+                              </span>
+                            </div>
                           </div>
-                          <div className="flex justify-between border-t border-[#e4e2db] pt-3">
+                          <div className="mt-4 flex items-center gap-12 text-[13px] font-medium text-[#0e1116]">
                             <span>Tax set aside</span>
-                            <span>−$860</span>
+                            <span>&minus;$860</span>
                           </div>
-                        </div>
-                      </div>
-
-                      <div className="absolute inset-x-4 bottom-4 rounded-[14px] bg-[#0e1116] p-3.5 text-white shadow-lg">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 text-[14px] font-semibold">
-                            <MessageSquare className="size-4 text-[#d8f36a]" />
-                            <span>Leave impression</span>
-                          </div>
-                          <span className="rounded-full bg-[#242830] px-2.5 py-1 text-[11px] font-medium text-[#efede7]">
-                            45 sec
-                          </span>
                         </div>
                       </div>
                     </div>
@@ -768,19 +764,19 @@ export default function LandingPageView() {
                   </p>
                 </div>
 
-                <div className="mt-5 divide-y divide-[#e4e2db] border-t border-[#e4e2db]">
+                <div className="mt-5 space-y-3.5 md:space-y-0 md:divide-y md:divide-[#e4e2db] md:border-t md:border-[#e4e2db]">
                   {RATING_CATEGORIES.map((category) => {
                     const selected = scores[category.id];
                     return (
                       <div
                         key={category.id}
-                        className="flex flex-col gap-3 py-4 sm:py-3.5 md:flex-row md:items-center md:justify-between"
+                        className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3 md:py-3.5"
                       >
-                        <div className="flex flex-wrap items-baseline gap-2 md:grid md:flex-1 md:grid-cols-[212px_1fr] md:items-center md:gap-0">
+                        <div className="flex w-full items-baseline justify-between gap-2 md:grid md:w-auto md:flex-1 md:grid-cols-[212px_1fr] md:items-center md:gap-0">
                           <span className="text-[14px] font-semibold leading-[1.4] text-[#0e1116] md:text-[15px]">
                             {category.label}
                           </span>
-                          <span className="text-[12px] font-normal leading-[1.4] text-[#4a515c] md:text-[14px]">
+                          <span className="text-right text-[12px] font-normal leading-[1.4] text-[#4a515c] md:text-left md:text-[14px]">
                             {category.subtitle}
                           </span>
                         </div>
@@ -803,7 +799,7 @@ export default function LandingPageView() {
                                   }))
                                 }
                                 className={cn(
-                                  "flex h-[44px] flex-1 items-center justify-center rounded-[7px] text-[14px] font-medium transition-colors md:h-[40px] md:w-[50px] md:flex-none",
+                                  "flex h-[42px] flex-1 items-center justify-center rounded-[7px] text-[14px] font-medium transition-colors md:h-[40px] md:w-[50px] md:flex-none",
                                   isSelected
                                     ? "bg-[#0e1116] text-white"
                                     : "bg-[#efede7] text-[#0e1116] hover:bg-[#e4e2db]"
@@ -857,7 +853,7 @@ export default function LandingPageView() {
                           <p className="mt-0.5 text-[13px] font-normal leading-[1.4] text-white/80">
                             {tier.description}
                           </p>
-                          <div className="mt-4 grid grid-cols-3 gap-2">
+                          <div className="mt-4 hidden grid-cols-3 gap-2 md:grid">
                             {[1, 2, 3].map((bar) => (
                               <span
                                 key={bar}
@@ -871,6 +867,19 @@ export default function LandingPageView() {
                             ))}
                           </div>
                         </div>
+                      </div>
+                      <div className="mt-4 grid grid-cols-3 gap-2 md:hidden">
+                        {[1, 2, 3].map((bar) => (
+                          <span
+                            key={bar}
+                            className={cn(
+                              "h-[5px] rounded-[3px]",
+                              bar <= tier.activeBars
+                                ? "bg-[#d8f36a]"
+                                : "bg-white/20"
+                            )}
+                          />
+                        ))}
                       </div>
                     </div>
                   ))}
@@ -957,8 +966,8 @@ export default function LandingPageView() {
                 read-only results page with the review counts shown.
               </p>
 
-              <p className="mt-8 text-[52px] font-semibold leading-[1.1] tracking-[-0.04em] text-[#d8f36a] md:mt-[64px] md:text-[80px]">
-                3.9 &#8594; 4.5
+              <p className="mt-8 flex items-center gap-4 text-[56px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#d8f36a] md:mt-[64px] md:block md:text-[80px] md:tracking-[-0.04em]">
+                <span>3.9</span> <span>&#8594;</span> <span>4.5</span>
               </p>
               <p className="mt-2 text-[16px] font-semibold leading-[1.4] text-white">
                 +0.6 overall
@@ -970,152 +979,109 @@ export default function LandingPageView() {
             </div>
 
             <div className="flex flex-col items-start md:items-end">
-              <div className="relative h-[348px] w-[342px] md:hidden">
-                <p className="absolute left-0 top-0 w-[100px] text-center text-[14px] font-semibold text-white">
+              <div className="relative h-[348px] w-full max-w-[440px] md:hidden">
+                <p className="absolute left-[14%] top-0 w-[100px] -translate-x-1/2 text-center text-[14px] font-semibold text-white">
                   Round 01
                 </p>
-                <p className="absolute left-0 top-[22px] w-[100px] text-center text-[12px] text-white/78">
+                <p className="absolute left-[14%] top-[22px] w-[100px] -translate-x-1/2 text-center text-[12px] text-white/78">
                   28 impressions
                 </p>
-                <div className="absolute left-[46px] top-[58px] h-[290px] w-px bg-white/25" />
+                <div className="absolute left-[14%] top-[58px] h-[290px] w-px bg-white/25" />
 
-                <p className="absolute left-[132px] top-0 w-[100px] text-center text-[14px] font-semibold text-white">
+                <p className="absolute left-[58%] top-0 w-[100px] -translate-x-1/2 text-center text-[14px] font-semibold text-white">
                   Round 02
                 </p>
-                <p className="absolute left-[132px] top-[22px] w-[100px] text-center text-[12px] text-white/78">
+                <p className="absolute left-[58%] top-[22px] w-[100px] -translate-x-1/2 text-center text-[12px] text-white/78">
                   42 impressions
                 </p>
-                <div className="absolute left-[182px] top-[58px] h-[290px] w-px bg-white/25" />
+                <div className="absolute left-[58%] top-[58px] h-[290px] w-px bg-white/25" />
 
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/4ec432e64f39c32d.svg"
-                  width={136}
-                  height={90}
-                  unoptimized
-                  className="absolute left-[46px] top-[78px] block h-[90px] w-[136px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[41px] top-[163px] block size-[10px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[177px] top-[73px] block size-[10px]"
-                />
-                <span className="absolute left-0 top-[157px] w-[34px] text-right text-[15px] font-semibold text-white">
-                  4.1
-                </span>
-                <span className="absolute left-[196px] top-[67px] text-[15px] font-semibold text-white">
-                  4.6
-                </span>
-                <span className="absolute left-[226px] top-[68.5px] text-[12px] text-white">
-                  UI &middot; Functionality
-                </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 100 290"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute left-[14%] top-[58px] h-[290px] w-[44%] overflow-visible"
+                >
+                  <line
+                    x1="0"
+                    y1="74"
+                    x2="100"
+                    y2="20"
+                    stroke="#d8f36a"
+                    strokeWidth="2.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <line
+                    x1="0"
+                    y1="110"
+                    x2="100"
+                    y2="20"
+                    stroke="#d8f36a"
+                    strokeWidth="2.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <line
+                    x1="0"
+                    y1="200"
+                    x2="100"
+                    y2="56"
+                    stroke="#d8f36a"
+                    strokeWidth="2.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <line
+                    x1="0"
+                    y1="254"
+                    x2="100"
+                    y2="92"
+                    stroke="#d8f36a"
+                    strokeWidth="2.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
 
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/5179086f9dc8c6eb.svg"
-                  width={136}
-                  height={144}
-                  unoptimized
-                  className="absolute left-[46px] top-[114px] block h-[144px] w-[136px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[41px] top-[253px] block size-[10px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[177px] top-[109px] block size-[10px]"
-                />
-                <span className="absolute left-0 top-[247px] w-[34px] text-right text-[15px] font-semibold text-white">
-                  3.6
-                </span>
-                <span className="absolute left-[196px] top-[103px] text-[15px] font-semibold text-white">
-                  4.4
-                </span>
-                <span className="absolute left-[226px] top-[104.5px] text-[12px] text-white">
-                  UX
-                </span>
+                <span className="absolute left-[14%] top-[132px] size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d8f36a]" />
+                <span className="absolute left-[14%] top-[168px] size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d8f36a]" />
+                <span className="absolute left-[14%] top-[258px] size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d8f36a]" />
+                <span className="absolute left-[14%] top-[312px] size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d8f36a]" />
 
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/41ae013a8a9a3c0c.svg"
-                  width={136}
-                  height={54}
-                  unoptimized
-                  className="absolute left-[46px] top-[78px] block h-[54px] w-[136px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[41px] top-[127px] block size-[10px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[177px] top-[73px] block size-[10px]"
-                />
-                <span className="absolute left-0 top-[121px] w-[34px] text-right text-[15px] font-semibold text-white">
+                <span className="absolute left-[58%] top-[78px] size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d8f36a]" />
+                <span className="absolute left-[58%] top-[114px] size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d8f36a]" />
+                <span className="absolute left-[58%] top-[150px] size-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d8f36a]" />
+
+                <span className="absolute right-[calc(86%+12px)] top-[121px] text-right text-[15px] font-semibold text-white">
                   4.3
                 </span>
-
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/b4d9a1e3c4bb21f5.svg"
-                  width={136}
-                  height={162}
-                  unoptimized
-                  className="absolute left-[46px] top-[150px] block h-[162px] w-[136px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[41px] top-[307px] block size-[10px]"
-                />
-                <Image
-                  alt=""
-                  src="/images/landing-proposal/df8c429433ddc47d.svg"
-                  width={10}
-                  height={10}
-                  unoptimized
-                  className="absolute left-[177px] top-[145px] block size-[10px]"
-                />
-                <span className="absolute left-0 top-[301px] w-[34px] text-right text-[15px] font-semibold text-white">
+                <span className="absolute right-[calc(86%+12px)] top-[157px] text-right text-[15px] font-semibold text-white">
+                  4.1
+                </span>
+                <span className="absolute right-[calc(86%+12px)] top-[247px] text-right text-[15px] font-semibold text-white">
+                  3.6
+                </span>
+                <span className="absolute right-[calc(86%+12px)] top-[301px] text-right text-[15px] font-semibold text-white">
                   3.3
                 </span>
-                <span className="absolute left-[196px] top-[139px] text-[15px] font-semibold text-white">
-                  4.2
-                </span>
-                <span className="absolute left-[226px] top-[140.5px] text-[12px] text-white">
-                  Responsiveness
-                </span>
+
+                <div className="absolute left-[calc(58%+14px)] top-[67px] flex items-baseline gap-2 whitespace-nowrap">
+                  <span className="text-[15px] font-semibold text-white">
+                    4.6
+                  </span>
+                  <span className="text-[12px] text-white">
+                    UI &middot; Functionality
+                  </span>
+                </div>
+                <div className="absolute left-[calc(58%+14px)] top-[103px] flex items-baseline gap-2 whitespace-nowrap">
+                  <span className="text-[15px] font-semibold text-white">
+                    4.4
+                  </span>
+                  <span className="text-[12px] text-white">UX</span>
+                </div>
+                <div className="absolute left-[calc(58%+14px)] top-[139px] flex items-baseline gap-2 whitespace-nowrap">
+                  <span className="text-[15px] font-semibold text-white">
+                    4.2
+                  </span>
+                  <span className="text-[12px] text-white">Responsiveness</span>
+                </div>
               </div>
 
               <p className="mt-8 text-[10px] font-medium leading-[1.4] text-white/78 md:hidden">

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ImpressionLogo } from "@/components/shared/impression-logo";
 import { WorkspaceShell } from "@/components/shared/workspace-shell";
 import {
   CheckGlyph,
@@ -47,6 +48,7 @@ export default function ProjectsPage() {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [sortByScore, setSortByScore] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const totalProjectsCount = projects.length;
   const totalImpressionsCount = projects.reduce(
@@ -89,8 +91,86 @@ export default function ProjectsPage() {
     }, 1800);
   };
 
+  const mobileHeader = (
+    <div className="relative z-50">
+      <div className="flex h-[84px] items-center justify-between px-6">
+        <ImpressionLogo href="/" compact />
+        <button
+          type="button"
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          className={cn(
+            "inline-flex size-[44px] items-center justify-center rounded-[10px] transition-colors",
+            mobileMenuOpen
+              ? "bg-[#0e1116] text-white"
+              : "border border-[#e4e2db] bg-white text-[#0e1116]"
+          )}
+        >
+          {mobileMenuOpen ? (
+            <X className="size-5" />
+          ) : (
+            <Menu className="size-5" />
+          )}
+        </button>
+      </div>
+
+      {mobileMenuOpen && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-x-0 bottom-0 top-[84px] z-40 bg-[#0e1116]/45"
+          />
+          <div className="absolute inset-x-0 top-[84px] z-50 rounded-b-[20px] bg-[#f5f4f0] px-6 pb-5 pt-1 shadow-lg">
+            <div className="flex items-center gap-3 rounded-[10px] bg-white p-3">
+              <span className="flex size-[40px] shrink-0 items-center justify-center rounded-full bg-[#efede7] text-[15px] font-semibold text-[#0e1116]">
+                G
+              </span>
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold text-[#0e1116]">
+                  Personal workspace
+                </p>
+                <p className="text-[12px] text-[#4a515c]">
+                  Connected with Google
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 divide-y divide-[#e4e2db]">
+              <Link
+                href="/auth"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>Manage Google account</span>
+                <span aria-hidden="true">&nearr;</span>
+              </Link>
+              <Link
+                href="/welcome"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>Help &amp; documentation</span>
+                <span aria-hidden="true">&nearr;</span>
+              </Link>
+              <Link
+                href="/auth"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>Sign out</span>
+                <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
-    <WorkspaceShell activeNav="projects">
+    <WorkspaceShell activeNav="projects" mobileHeader={mobileHeader}>
       <div className="mx-auto max-w-[1216px] px-6 py-4 sm:px-10 lg:px-8 lg:pt-8 lg:pb-0 xl:pl-[48px] xl:pr-[56px]">
         <div className="lg:hidden">
           <p className="text-[10px] font-semibold leading-[1.35] text-[#4a515c]">

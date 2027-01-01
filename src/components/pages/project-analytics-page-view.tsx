@@ -38,6 +38,95 @@ export type AnalyticsState =
 
 type NoteFilter = "All" | "Mobile" | "Desktop" | "Below 4★";
 
+const STAGE_SEQUENCE: {
+  state: "empty" | "early" | "moderate" | "strong";
+  label: string;
+  mobileLabel: string;
+  nextLabel: string;
+}[] = [
+  {
+    state: "empty",
+    label: "0 · No impressions",
+    mobileLabel: "0 · Empty",
+    nextLabel: "Next: Early data (1–9)",
+  },
+  {
+    state: "early",
+    label: "1–9 · Early data",
+    mobileLabel: "1–9 · Early",
+    nextLabel: "Next: Moderate signal (10–29)",
+  },
+  {
+    state: "moderate",
+    label: "10–29 · Moderate",
+    mobileLabel: "10–29 · Moderate",
+    nextLabel: "Next: Strong signal (30+)",
+  },
+  {
+    state: "strong",
+    label: "30+ · Strong signal",
+    mobileLabel: "30+ · Strong",
+    nextLabel: "Reset to zero impressions",
+  },
+];
+
+function getStageMetrics(state: AnalyticsState) {
+  switch (state) {
+    case "empty":
+      return {
+        total: 0,
+        verified: 0,
+        score: 0,
+        approval: 0,
+        approvedCount: 0,
+        days: 0,
+        round: "v1",
+      };
+    case "early":
+      return {
+        total: 7,
+        verified: 4,
+        score: 3.9,
+        approval: 71,
+        approvedCount: 5,
+        days: 3,
+        round: "v1",
+      };
+    case "moderate":
+      return {
+        total: 18,
+        verified: 14,
+        score: 4.3,
+        approval: 83,
+        approvedCount: 15,
+        days: 9,
+        round: "v1",
+      };
+    case "new-round":
+      return {
+        total: 0,
+        verified: 0,
+        score: 0,
+        approval: 0,
+        approvedCount: 0,
+        days: 0,
+        round: "v3",
+      };
+    case "strong":
+    case "unreachable":
+    default:
+      return {
+        total: 42,
+        verified: 34,
+        score: 4.5,
+        approval: 88,
+        approvedCount: 37,
+        days: 12,
+        round: "v2",
+      };
+  }
+}
+
 function ProjectAnalyticsContent({
   params,
   initialState,
@@ -49,18 +138,27 @@ function ProjectAnalyticsContent({
   const searchParams = useSearchParams();
   const stateParam = searchParams.get("state") as AnalyticsState | null;
   const project = getProjectByIdOrSlug(id);
+  const defaultState: AnalyticsState = initialState ?? stateParam ?? "empty";
 
-  const defaultState: AnalyticsState =
-    initialState ??
-    stateParam ??
-    (id === "no-impressions" || project.totalImpressions === 0
-      ? "empty"
-      : project.totalImpressions < 10
-        ? "early"
-        : project.totalImpressions < 30
-          ? "moderate"
-          : "strong");
+  return (
+    <ProjectAnalyticsInner
+      key={`${project.id}-${defaultState}`}
+      project={project}
+      defaultState={defaultState}
+    />
+  );
+}
 
+function ProjectAnalyticsInner({
+  project,
+  defaultState,
+}: {
+  project: ReturnType<typeof getProjectByIdOrSlug>;
+  defaultState: AnalyticsState;
+}) {
+  const [stageOverride, setStageOverride] = useState<AnalyticsState | null>(
+    null
+  );
   const [selectedRound, setSelectedRound] = useState<string>(
     defaultState === "new-round" ? "Round 03" : "Round 02"
   );
@@ -71,12 +169,13 @@ function ProjectAnalyticsContent({
   const [linkCheckedRecently, setLinkCheckedRecently] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const baseState = stageOverride ?? defaultState;
   const activeState: AnalyticsState =
-    defaultState === "new-round" && selectedRound === "Round 02"
+    baseState === "new-round" && selectedRound === "Round 02"
       ? "strong"
-      : defaultState === "strong" && selectedRound === "Round 03"
+      : baseState === "strong" && selectedRound === "Round 03"
         ? "new-round"
-        : defaultState;
+        : baseState;
 
   const isEarly = activeState === "early";
   const isEmpty = activeState === "empty";
@@ -86,8 +185,27 @@ function ProjectAnalyticsContent({
   const isStrongOrUnreachable =
     activeState === "strong" || activeState === "unreachable";
 
-  const showMultiRoundTabs =
-    project.round !== "v1" || isStrongOrUnreachable || isNewRound;
+  const stageIndex = STAGE_SEQUENCE.findIndex((s) => s.state === activeState);
+  const currentStageConfig =
+    STAGE_SEQUENCE[stageIndex >= 0 ? stageIndex : 0];
+  const nextProgressionState =
+    stageIndex >= 0 && stageIndex < STAGE_SEQUENCE.length - 1
+      ? STAGE_SEQUENCE[stageIndex + 1].state
+      : "empty";
+
+  const handleSelectProgression = (nextState: AnalyticsState) => {
+    setStageOverride(nextState);
+    if (nextState === "strong") {
+      setSelectedRound("Round 02");
+    } else if (nextState === "new-round") {
+      setSelectedRound("Round 03");
+    } else {
+      setSelectedRound("Round 01");
+    }
+  };
+
+  const metrics = getStageMetrics(activeState);
+  const showMultiRoundTabs = isStrongOrUnreachable || isNewRound;
 
   const pillars = isEarly
     ? TASKWELL_PILLARS
@@ -136,7 +254,7 @@ function ProjectAnalyticsContent({
     ? `${project.domain}  /  ${project.type}  /  Published today`
     : isNewRound
       ? `${project.domain}  /  ${project.type}  /  Round 03 started today`
-      : `${project.domain}  /  ${project.type}  /  Collected over ${project.daysCollecting} days`;
+      : `${project.domain}  /  ${project.type}  /  Collected over ${metrics.days} days`;
 
   const roundContextTitle = isNewRound
     ? "Round 03 · Current"
@@ -362,6 +480,38 @@ function ProjectAnalyticsContent({
                 </>
               )}
             </div>
+
+            {!isUnreachable && !isNewRound && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-[12px] bg-white p-2">
+                <div className="flex flex-1 flex-wrap items-center gap-1">
+                  {STAGE_SEQUENCE.map((stage) => {
+                    const active = activeState === stage.state;
+                    return (
+                      <button
+                        key={stage.state}
+                        type="button"
+                        onClick={() => handleSelectProgression(stage.state)}
+                        className={cn(
+                          "h-[28px] rounded-[8px] px-2 text-[10px] font-medium transition-colors",
+                          active
+                            ? "bg-[#0e1116] text-white"
+                            : "bg-[#f5f4f0] text-[#4a515c] hover:text-[#0e1116]"
+                        )}
+                      >
+                        {stage.mobileLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSelectProgression(nextProgressionState)}
+                  className="h-[28px] shrink-0 rounded-[8px] bg-[#d8f36a] px-2.5 text-[10px] font-semibold text-[#0e1116]"
+                >
+                  {currentStageConfig.nextLabel}
+                </button>
+              </div>
+            )}
           </div>
 
           {isUnreachable && (
@@ -370,7 +520,7 @@ function ProjectAnalyticsContent({
                 Reviewers can&rsquo;t open this project right now.
               </p>
               <p className="text-[12px] leading-[1.45] text-[#4a515c]">
-                The live link stopped responding. Your {project.totalImpressions}{" "}
+                The live link stopped responding. Your {metrics.total}{" "}
                 impressions and scores below are unchanged.
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -401,9 +551,7 @@ function ProjectAnalyticsContent({
               <div className="mt-2 flex items-baseline justify-between">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-[60px] font-semibold leading-none">
-                    {isEmpty || isNewRound
-                      ? "—"
-                      : project.overallScore.toFixed(1)}
+                    {isEmpty || isNewRound ? "—" : metrics.score.toFixed(1)}
                   </span>
                   <span className="text-[20px] font-normal">/ 5</span>
                 </div>
@@ -424,7 +572,7 @@ function ProjectAnalyticsContent({
                   ? "0 total · 0 verified · Published today"
                   : isNewRound
                     ? "0 total · Round 03 started today"
-                    : `${project.totalImpressions} total · ${project.verifiedImpressions} verified · ${project.daysCollecting} days`}
+                    : `${metrics.total} total · ${metrics.verified} verified · ${metrics.days} days`}
               </p>
             </div>
 
@@ -434,8 +582,8 @@ function ProjectAnalyticsContent({
                   {isEmpty || isNewRound
                     ? "—"
                     : isEarly
-                      ? `5/${project.totalImpressions}`
-                      : `${project.approvalRate}%`}
+                      ? `${metrics.approvedCount}/${metrics.total}`
+                      : `${metrics.approval}%`}
                 </p>
                 <p className="mt-2 text-[10px] text-[#4a515c]">
                   {isEarly ? "Rated 4 or 5" : "Approval"}
@@ -445,13 +593,13 @@ function ProjectAnalyticsContent({
                 <p className="text-[24px] font-semibold leading-[1.2] text-[#0e1116]">
                   {isEmpty || isNewRound
                     ? "0/0"
-                    : `${project.verifiedImpressions}/${project.totalImpressions}`}
+                    : `${metrics.verified}/${metrics.total}`}
                 </p>
                 <p className="mt-2 text-[10px] text-[#4a515c]">Verified</p>
               </div>
               <div className="rounded-[12px] bg-white p-3">
                 <p className="text-[24px] font-semibold leading-[1.2] text-[#0e1116]">
-                  {isEmpty || isNewRound ? 0 : project.totalImpressions}
+                  {isEmpty || isNewRound ? 0 : metrics.total}
                 </p>
                 <p className="mt-2 text-[10px] text-[#4a515c]">Total</p>
               </div>
@@ -736,12 +884,12 @@ function ProjectAnalyticsContent({
             ) : (
               <>
                 <p className="text-[16px] font-medium leading-[1.35]">
-                  &ldquo;{project.approvalRate}% of reviewers rated this project
-                  4/5 or higher overall.&rdquo;
+                  &ldquo;{metrics.approval}% of reviewers rated this project 4/5
+                  or higher overall.&rdquo;
                 </p>
                 <p className="text-[11px] text-white/80">
-                  {isModerate ? 15 : 37} of {project.totalImpressions} reviewers
-                  &middot; Round {project.round}
+                  {metrics.approvedCount} of {metrics.total} reviewers &middot;
+                  Round {metrics.round}
                 </p>
                 <div className="space-y-3 pt-1">
                   <Button
@@ -888,6 +1036,43 @@ function ProjectAnalyticsContent({
           </div>
         </div>
 
+        {!isUnreachable && !isNewRound && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-white px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="pr-2 text-[11px] font-semibold tracking-[0.02em] text-[#4a515c]">
+                DATA STAGE
+              </span>
+              {STAGE_SEQUENCE.map((stage) => {
+                const active = activeState === stage.state;
+                return (
+                  <button
+                    key={stage.state}
+                    type="button"
+                    onClick={() => handleSelectProgression(stage.state)}
+                    className={cn(
+                      "h-[30px] rounded-[8px] px-3 text-[12px] font-medium transition-colors cursor-pointer",
+                      active
+                        ? "bg-[#0e1116] text-white"
+                        : "bg-[#f5f4f0] text-[#4a515c] hover:text-[#0e1116]"
+                    )}
+                  >
+                    {stage.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleSelectProgression(nextProgressionState)}
+              className="inline-flex h-[32px] items-center gap-1.5 rounded-[8px] bg-[#d8f36a] px-3.5 text-[12px] font-semibold text-[#0e1116] transition-colors hover:bg-[#cde95a] cursor-pointer"
+            >
+              <span>{currentStageConfig.nextLabel}</span>
+              <RightArrowGlyph className="size-[9px]" />
+            </button>
+          </div>
+        )}
+
         {isUnreachable && (
           <div className="mt-4 flex flex-col gap-4 rounded-[12px] border border-[#f5d0c8] bg-[#fdf2f0] p-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
@@ -896,7 +1081,7 @@ function ProjectAnalyticsContent({
               </p>
               <p className="max-w-[600px] text-[13px] leading-[1.45] text-[#4a515c]">
                 The live link stopped responding, so new reviews are paused. Your{" "}
-                {project.totalImpressions} impressions and all scores below are
+                {metrics.total} impressions and all scores below are
                 unchanged.
               </p>
               <p className="text-[11px] font-medium text-[#be3a22]">
@@ -930,9 +1115,7 @@ function ProjectAnalyticsContent({
               OVERALL SCORE
             </p>
             <p className="mt-2 text-[49px] font-semibold leading-[1.2]">
-              {isEmpty || isNewRound
-                ? "— / 5"
-                : `${project.overallScore.toFixed(1)} / 5`}
+              {isEmpty || isNewRound ? "— / 5" : `${metrics.score.toFixed(1)} / 5`}
             </p>
             <p className="mt-4 text-[12px] text-white">
               {isEmpty
@@ -940,7 +1123,7 @@ function ProjectAnalyticsContent({
                 : isNewRound
                   ? "No ratings in Round 03 yet"
                   : isEarly || isModerate
-                    ? `Based on ${project.totalImpressions} impressions`
+                    ? `Based on ${metrics.total} impressions`
                     : `Automated speed: ${project.speedScore ?? 92}/100 · sample`}
             </p>
             <p className="mt-3 text-[11px] font-medium text-[#d8f36a]">
@@ -964,17 +1147,15 @@ function ProjectAnalyticsContent({
               {isEmpty || isNewRound
                 ? "—"
                 : isEarly
-                  ? `5 of ${project.totalImpressions}`
-                  : `${project.approvalRate}%`}
+                  ? `${metrics.approvedCount} of ${metrics.total}`
+                  : `${metrics.approval}%`}
             </p>
             <p className="mt-4 text-[12px] text-[#4a515c]">
               {isEmpty || isNewRound
                 ? "Appears with the first rating"
                 : isEarly
                   ? "rated Overall 4 or 5"
-                  : isModerate
-                    ? `15 of ${project.totalImpressions} rated Overall 4 or 5`
-                    : `37 of ${project.totalImpressions} rated Overall 4 or 5`}
+                  : `${metrics.approvedCount} of ${metrics.total} rated Overall 4 or 5`}
             </p>
             {!isEmpty && (
               <p
@@ -997,12 +1178,12 @@ function ProjectAnalyticsContent({
               TOTAL IMPRESSIONS
             </p>
             <p className="mt-2 text-[49px] font-semibold leading-[1.2] text-[#0e1116]">
-              {isEmpty || isNewRound ? 0 : project.totalImpressions}
+              {isEmpty || isNewRound ? 0 : metrics.total}
             </p>
             <p className="mt-4 text-[12px] text-[#4a515c]">
               {isEmpty || isNewRound
                 ? "0 verified · included in total"
-                : `${project.verifiedImpressions} verified · included in total`}
+                : `${metrics.verified} verified · included in total`}
             </p>
             <p
               className={cn(
@@ -1612,12 +1793,11 @@ function ProjectAnalyticsContent({
                         {project.name}
                       </p>
                       <p className="mt-4 text-[52px] font-semibold leading-none">
-                        {project.overallScore.toFixed(1)} / 5
+                        {metrics.score.toFixed(1)} / 5
                       </p>
                       <p className="mt-4 text-[13px] font-medium">
-                        {project.totalImpressions} total &middot;{" "}
-                        {project.verifiedImpressions} verified &middot; Round{" "}
-                        {project.round}
+                        {metrics.total} total &middot; {metrics.verified}{" "}
+                        verified &middot; Round {metrics.round}
                       </p>
                       <p className="mt-2 text-[12px]">
                         Read-only. Share in a portfolio or pitch.

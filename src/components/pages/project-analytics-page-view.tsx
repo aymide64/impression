@@ -3,7 +3,7 @@
 import { Suspense, use, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Copy, ExternalLink } from "lucide-react";
+import { ArrowLeft, Check, Copy, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceShell } from "@/components/shared/workspace-shell";
 import {
@@ -69,6 +69,7 @@ function ProjectAnalyticsContent({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [speedRan, setSpeedRan] = useState(false);
   const [linkCheckedRecently, setLinkCheckedRecently] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const activeState: AnalyticsState =
     defaultState === "new-round" && selectedRound === "Round 02"
@@ -146,111 +147,699 @@ function ProjectAnalyticsContent({
   const showStartRoundButton = !isEmpty && !isNewRound;
 
   const mobileHeader = (
-    <div className="flex h-[74px] items-center justify-between px-6">
-      <div className="flex items-center gap-3">
-        <Link
-          href="/projects"
-          aria-label="Back to projects"
-          className="text-[#0e1116]"
+    <div className="relative z-50">
+      <div className="flex h-[84px] items-center justify-between px-4">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/projects"
+            aria-label="Back to projects"
+            className="inline-flex size-[44px] items-center justify-center text-[#0e1116]"
+          >
+            <ArrowLeft className="size-5" />
+          </Link>
+          <span className="text-[16px] font-semibold text-[#0e1116]">
+            Project insights
+          </span>
+        </div>
+
+        <button
+          type="button"
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          className="inline-flex size-[44px] items-center justify-center rounded-[9px] border border-[#e4e2db] bg-white text-[#0e1116]"
         >
-          <ArrowLeft className="size-5" />
-        </Link>
-        <span className="text-[16px] font-semibold text-[#0e1116]">
-          Project insights
-        </span>
+          {mobileMenuOpen ? (
+            <X className="size-5" />
+          ) : (
+            <Menu className="size-5" />
+          )}
+        </button>
       </div>
 
-      <Link
-        href={`/review/${project.slug}`}
-        aria-label="Open review page"
-        className="text-[#0e1116]"
-      >
-        <ExternalLink className="size-5" />
-      </Link>
+      {mobileMenuOpen && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-x-0 bottom-0 top-[84px] z-40 bg-[#0e1116]/40"
+          />
+          <div className="absolute inset-x-0 top-[84px] z-50 bg-[#f5f4f0] px-6 pb-6 pt-4 shadow-lg">
+            <p className="text-[10px] font-semibold tracking-[0.04em] text-[#4a515c]">
+              THIS PROJECT
+            </p>
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleCopy("mobile-menu-copy", shareReviewUrl)}
+                className="flex h-[48px] items-center justify-center gap-2 rounded-[10px] bg-[#d8f36a] px-3 text-[13px] font-semibold text-[#0e1116]"
+              >
+                <Copy className="size-4" />
+                <span>
+                  {copiedKey === "mobile-menu-copy"
+                    ? "Link copied"
+                    : "Copy review link"}
+                </span>
+              </button>
+              <Link
+                href={`/projects/${project.id}/settings`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[48px] items-center justify-center gap-2 rounded-[10px] border border-[#e4e2db] bg-white px-3 text-[13px] font-semibold text-[#0e1116]"
+              >
+                <HorizontalSlidersGlyph className="size-4" />
+                <span>Project settings</span>
+              </Link>
+            </div>
+
+            <div className="mt-4 divide-y divide-[#e4e2db]">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>Open live project</span>
+                <span aria-hidden="true">&nearr;</span>
+              </a>
+              <Link
+                href={`/proof/${project.slug}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>View public results</span>
+                <span aria-hidden="true">&nearr;</span>
+              </Link>
+            </div>
+
+            <div className="mt-4 flex items-center gap-3 rounded-[10px] bg-white p-3">
+              <span className="flex size-[40px] shrink-0 items-center justify-center rounded-full bg-[#e7dffa] text-[15px] font-semibold text-[#0e1116]">
+                G
+              </span>
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold text-[#0e1116]">
+                  Personal workspace
+                </p>
+                <p className="text-[12px] text-[#4a515c]">
+                  Connected with Google
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-2 divide-y divide-[#e4e2db]">
+              <Link
+                href="/auth"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>Manage Google account</span>
+                <span aria-hidden="true">&nearr;</span>
+              </Link>
+              <Link
+                href="/welcome"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>Help &amp; documentation</span>
+                <span aria-hidden="true">&nearr;</span>
+              </Link>
+              <Link
+                href="/auth"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+              >
+                <span>Sign out</span>
+                <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 
   return (
     <WorkspaceShell activeNav="insights" mobileHeader={mobileHeader}>
-      <div className="mx-auto max-w-[1216px] px-6 py-4 sm:px-10 lg:px-8 lg:pb-10 lg:pt-8 xl:pl-[48px] xl:pr-[56px]">
-        <div className="mb-5 hidden items-center lg:flex">
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#4a515c] hover:text-[#0e1116]"
-          >
-            <LeftArrowGlyph className="size-[10px]" />
-            <span>All projects</span>
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 lg:hidden">
-          <Button variant="outline" asChild className="h-[44px]">
-            <Link href={`/projects/${project.id}/settings`}>
-              Project settings
-            </Link>
-          </Button>
-          {showStartRoundButton ? (
-            <Button variant="outline" asChild className="h-[44px]">
-              <Link href={`/projects/${project.id}/round`}>
-                Start new round
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleCopy("share-mobile", shareReviewUrl)}
-              className="h-[44px]"
-            >
-              {copiedKey === "share-mobile" ? "Link copied" : "Copy link"}
-            </Button>
-          )}
-        </div>
-
-        <div className="mt-6 flex flex-col gap-5 lg:mt-0 lg:flex-row lg:items-start lg:justify-between">
+      <div className="mx-auto max-w-[1216px] px-6 py-2 sm:px-10 lg:px-8 lg:pb-10 lg:pt-8 xl:pl-[48px] xl:pr-[56px]">
+        <div className="space-y-6 pb-4 lg:hidden">
           <div>
-            <h1 className="max-w-[380px] text-[32px] font-semibold leading-[1.12] text-[#0e1116] lg:text-[44px]">
+            <h1 className="text-[30px] font-semibold leading-[1.2] text-[#0e1116]">
               {project.name}
             </h1>
-            <p className="mt-2.5 text-[12px] font-normal text-[#4a515c] lg:mt-[18px] lg:text-[13px]">
-              <span className="lg:hidden">
-                {project.domain} &middot; {project.type}
-              </span>
-              <span className="hidden lg:inline">{displaySubtitle}</span>
+            <p className="mt-2 text-[11px] font-normal text-[#4a515c]">
+              {project.domain} &middot; {project.type}
             </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {showMultiRoundTabs ? (
+                <>
+                  {(isNewRound
+                    ? [
+                        { id: "Round 01", label: "v1" },
+                        { id: "Round 02", label: "v2" },
+                        { id: "Round 03", label: "v3 · current" },
+                      ]
+                    : [
+                        { id: "Round 01", label: "v1" },
+                        { id: "Round 02", label: "v2 · current" },
+                        { id: "Round 03", label: "v3" },
+                      ]
+                  ).map((chip) => {
+                    const active = selectedRound === chip.id;
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => setSelectedRound(chip.id)}
+                        className={cn(
+                          "h-[25px] rounded-[12px] px-2.5 text-[10px] font-medium",
+                          active
+                            ? "bg-[#0e1116] text-white"
+                            : "bg-white text-[#0e1116]"
+                        )}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                  <span
+                    className={cn(
+                      "inline-flex h-[25px] items-center rounded-[12px] px-2.5 text-[10px] font-medium",
+                      isUnreachable
+                        ? "bg-[#fdf2f0] text-[#be3a22]"
+                        : isNewRound
+                          ? "bg-white text-[#0e1116]"
+                          : "bg-[#d8f36a] text-[#0e1116]"
+                    )}
+                  >
+                    {isUnreachable
+                      ? "Reviews paused"
+                      : isNewRound
+                        ? "Collecting"
+                        : "Strong signal"}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="inline-flex h-[25px] items-center rounded-[12px] bg-[#0e1116] px-2.5 text-[10px] font-medium text-white">
+                    v1 &middot; current
+                  </span>
+                  <span
+                    className={cn(
+                      "inline-flex h-[25px] items-center rounded-[12px] px-2.5 text-[10px] font-medium",
+                      isModerate
+                        ? "bg-[#e7dffa] text-[#0e1116]"
+                        : "bg-white text-[#0e1116]"
+                    )}
+                  >
+                    {isEmpty
+                      ? "No reviews yet"
+                      : isModerate
+                        ? "Moderate signal"
+                        : "Collecting"}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
 
-          <div className="hidden items-center gap-3 pt-2 lg:flex">
-            {showStartRoundButton && (
-              <Button variant="accent" asChild className="h-[44px] w-[192px]">
-                <Link href={`/projects/${project.id}/round`}>
-                  Start new round
-                </Link>
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleCopy("share-top", shareReviewUrl)}
-              aria-label="Copy share link"
-              className="h-[44px] px-4"
-            >
-              {copiedKey === "share-top" ? (
-                <Check className="size-5" />
-              ) : (
-                <Copy className="size-5" />
+          {isUnreachable && (
+            <div className="space-y-3 rounded-[14px] border border-[#f5d0c8] bg-[#fdf2f0] p-4">
+              <p className="text-[14px] font-semibold text-[#0e1116]">
+                Reviewers can&rsquo;t open this project right now.
+              </p>
+              <p className="text-[12px] leading-[1.45] text-[#4a515c]">
+                The live link stopped responding. Your {project.totalImpressions}{" "}
+                impressions and scores below are unchanged.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="accent"
+                  onClick={() => setLinkCheckedRecently(true)}
+                  className="h-[42px] text-[12px]"
+                >
+                  {linkCheckedRecently ? "Link checked" : "Check link"}
+                </Button>
+                <Button variant="outline" asChild className="h-[42px] text-[12px]">
+                  <Link href={`/projects/${project.id}/settings`}>
+                    Edit link
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-4">
+            <div className="rounded-[18px] bg-[#d8f36a] p-5 text-[#0e1116]">
+              <p className="text-[10px] font-semibold">
+                {isEarly
+                  ? "EARLY AVERAGE / NOT A CONCLUSION"
+                  : "OVERALL IMPRESSION"}
+              </p>
+              <div className="mt-2 flex items-baseline justify-between">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[60px] font-semibold leading-none">
+                    {isEmpty || isNewRound
+                      ? "—"
+                      : project.overallScore.toFixed(1)}
+                  </span>
+                  <span className="text-[20px] font-normal">/ 5</span>
+                </div>
+                <span className="text-[13px] font-semibold">
+                  {isEmpty
+                    ? "0 reviews"
+                    : isNewRound
+                      ? "v2: 4.5 / 5"
+                      : isEarly
+                        ? "3 more to 10"
+                        : isModerate
+                          ? "Quotes unlocked"
+                          : "+0.6 vs v1"}
+                </span>
+              </div>
+              <p className="mt-3 text-[10px] font-normal">
+                {isEmpty
+                  ? "0 total · 0 verified · Published today"
+                  : isNewRound
+                    ? "0 total · Round 03 started today"
+                    : `${project.totalImpressions} total · ${project.verifiedImpressions} verified · ${project.daysCollecting} days`}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-[12px] bg-white p-3">
+                <p className="text-[24px] font-semibold leading-[1.2] text-[#0e1116]">
+                  {isEmpty || isNewRound
+                    ? "—"
+                    : isEarly
+                      ? `5/${project.totalImpressions}`
+                      : `${project.approvalRate}%`}
+                </p>
+                <p className="mt-2 text-[10px] text-[#4a515c]">
+                  {isEarly ? "Rated 4 or 5" : "Approval"}
+                </p>
+              </div>
+              <div className="rounded-[12px] bg-white p-3">
+                <p className="text-[24px] font-semibold leading-[1.2] text-[#0e1116]">
+                  {isEmpty || isNewRound
+                    ? "0/0"
+                    : `${project.verifiedImpressions}/${project.totalImpressions}`}
+                </p>
+                <p className="mt-2 text-[10px] text-[#4a515c]">Verified</p>
+              </div>
+              <div className="rounded-[12px] bg-white p-3">
+                <p className="text-[24px] font-semibold leading-[1.2] text-[#0e1116]">
+                  {isEmpty || isNewRound ? 0 : project.totalImpressions}
+                </p>
+                <p className="mt-2 text-[10px] text-[#4a515c]">Total</p>
+              </div>
+            </div>
+          </div>
+
+          {(isEmpty || isEarly || isModerate || isNewRound) && (
+            <div
+              className={cn(
+                "space-y-4 rounded-[14px] p-6",
+                isEarly ? "bg-[#fcefd9]" : "bg-white"
               )}
-            </Button>
-            <Button variant="outline" asChild className="h-[44px] px-4">
-              <Link
-                href={`/projects/${project.id}/settings`}
-                aria-label="Project settings"
+            >
+              <h2 className="text-[22px] font-semibold leading-[1.3] text-[#0e1116]">
+                {isEmpty
+                  ? "Your project is ready. Your first impression is next."
+                  : isNewRound
+                    ? "Round 03 is open. Round 02 stays on record."
+                    : isEarly
+                      ? "A first look, not a conclusion."
+                      : "Ready to quote. 12 more for a strong signal."}
+              </h2>
+              <p className="text-[15px] leading-[1.45] text-[#0e1116]">
+                {isEmpty
+                  ? "Share the link. People explore the project, then rate five areas."
+                  : isNewRound
+                    ? "Same review link. New submissions now count towards Round 03."
+                    : isEarly
+                      ? "7 of 10 impressions · Invite 3 more reviewers to unlock summary quotes."
+                      : "Your average is steady enough to share with its count."}
+              </p>
+
+              {isEarly && (
+                <div className="flex gap-[5px]">
+                  {Array.from({ length: 10 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className={cn(
+                        "h-[6px] flex-1 rounded-[3px]",
+                        idx < 7 ? "bg-[#a8590a]" : "bg-white"
+                      )}
+                    />
+                  ))}
+                </div>
+              )}
+
+              <p className="text-[13px] leading-[1.45] text-[#4a515c]">
+                {isEarly
+                  ? "Small samples can shift quickly. Round and device comparisons stay hidden until both samples have at least 10."
+                  : isModerate
+                    ? "Quotes are active. Round comparisons unlock after a second round."
+                    : "Scores and quotes appear automatically as reviews arrive."}
+              </p>
+
+              <Button
+                type="button"
+                variant="accent"
+                onClick={() => handleCopy("mobile-guidance-copy", shareReviewUrl)}
+                className="h-[48px] w-full"
               >
-                <HorizontalSlidersGlyph className="size-5" />
-              </Link>
-            </Button>
+                {copiedKey === "mobile-guidance-copy"
+                  ? "Link copied"
+                  : "Copy review link"}
+              </Button>
+            </div>
+          )}
+
+          <div className="rounded-[16px] bg-white p-[18px]">
+            <h2 className="text-[22px] font-semibold leading-[1.3] text-[#0e1116]">
+              {isNewRound ? "Round 02 baseline" : "Compare the ratings"}
+            </h2>
+            <p className="mt-1.5 text-[11px] text-[#4a515c]">
+              {isEmpty
+                ? "Scores appear after the first submission"
+                : isNewRound
+                  ? "Compared with Round 03 once it reaches 10 impressions"
+                  : isEarly
+                    ? "Average score · how many rated 4 or 5"
+                    : "Average score · approval rated 4 or 5"}
+            </p>
+
+            <div className="mt-5 space-y-4">
+              {pillars.map((pillar) => (
+                <div key={pillar.label} className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-medium text-[#0e1116]">
+                      {pillar.label}
+                    </span>
+                    <span className="text-[14px] font-semibold text-[#0e1116]">
+                      {isEmpty ? "—" : pillar.score.toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="h-[5px] flex-1 overflow-hidden rounded-[3px] bg-[#f5f4f0]">
+                      {!isEmpty && (
+                        <div
+                          className={cn(
+                            "h-full rounded-[3px]",
+                            isNewRound || pillar.highlightLilac
+                              ? "bg-[#e7dffa]"
+                              : "bg-[#0e1116]"
+                          )}
+                          style={{ width: `${(pillar.score / 5) * 100}%` }}
+                        />
+                      )}
+                    </div>
+                    <span className="w-[34px] text-right text-[10px] text-[#4a515c]">
+                      {isEmpty
+                        ? "-"
+                        : isEarly
+                          ? pillar.deltaPercent.replace(" of ", "/")
+                          : `${pillar.approval}%`}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-[16px] bg-[#e7dffa] p-[18px]">
+            {isEmpty ? (
+              <div className="space-y-3">
+                <p className="text-[10px] font-semibold text-[#4a515c]">
+                  AUTOMATED / SEPARATE FROM PEOPLE
+                </p>
+                <p className="text-[24px] font-semibold text-[#0e1116]">
+                  {speedRan ? "92 / 100" : "Not tested"}
+                </p>
+                <p className="text-[12px] text-[#4a515c]">
+                  Run a test to measure speed separately. It will not create a
+                  human impression.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setSpeedRan(true)}
+                  className="h-[44px] w-full bg-white"
+                >
+                  {speedRan ? "Speed test queued" : "Run speed test"}
+                </Button>
+              </div>
+            ) : isNewRound ? (
+              <div className="space-y-3">
+                <p className="text-[10px] font-semibold text-[#4a515c]">
+                  STILL PUBLIC · ROUND 02
+                </p>
+                <p className="text-[28px] font-semibold text-[#0e1116]">
+                  4.5 / 5
+                </p>
+                <p className="text-[12px] text-[#4a515c]">
+                  Your public page stays on Round 02 until you publish Round 03.
+                </p>
+                <Button variant="outline" asChild className="h-[44px] w-full bg-white">
+                  <Link href={`/proof/${project.slug}`}>
+                    View public results &nearr;
+                  </Link>
+                </Button>
+              </div>
+            ) : isEarly ? (
+              <div className="space-y-2.5">
+                <h2 className="text-[21px] font-semibold text-[#0e1116]">
+                  Compare device scores.
+                </h2>
+                <p className="text-[12px] text-[#4a515c]">
+                  Unlocks when desktop and mobile each have 10 reviews.
+                </p>
+                <p className="pt-2 text-[10px] text-[#4a515c]">
+                  Automated speed: {project.speedScore ?? 92}/100 &middot;
+                  sample, not a rating
+                </p>
+              </div>
+            ) : (
+              <div>
+                <h2 className="text-[21px] font-semibold text-[#0e1116]">
+                  Compare device scores.
+                </h2>
+                <p className="mt-1.5 text-[12px] text-[#4a515c]">
+                  {isModerate
+                    ? "Mobile unlocks at 10 reviews (3 more to go)."
+                    : "Responsiveness is 0.6 lower on mobile."}
+                </p>
+
+                <div className="mt-4 space-y-3">
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-medium text-[#0e1116]">
+                      <span>
+                        {isModerate ? "Desktop · n=11" : "Desktop · n=23"}
+                      </span>
+                      <span className="text-[14px] font-semibold">
+                        {isModerate ? "4.2" : "4.5"}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-[7px] w-full overflow-hidden rounded-[4px] bg-white">
+                      <div
+                        className="h-full rounded-[4px] bg-[#0e1116]"
+                        style={{ width: isModerate ? "84%" : "90%" }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-medium text-[#0e1116]">
+                      <span>
+                        {isModerate ? "Mobile · n=7" : "Mobile · n=19"}
+                      </span>
+                      <span className="text-[14px] font-semibold">
+                        {isModerate ? "—" : "3.9"}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-[7px] w-full overflow-hidden rounded-[4px] bg-white">
+                      {!isModerate && (
+                        <div className="h-full w-[78%] rounded-[4px] bg-[#0e1116]" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-[10px] text-[#4a515c]">
+                  Automated speed: {project.speedScore ?? 92}/100 &middot;
+                  sample, not a rating
+                </p>
+              </div>
+            )}
+          </div>
+
+          {!isEmpty && !isNewRound && (
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-[22px] font-semibold text-[#0e1116]">
+                  Optional reviewer notes.
+                </h2>
+                <p className="mt-1 text-[11px] text-[#4a515c]">
+                  Signed-in reviews are marked verified
+                </p>
+              </div>
+
+              {notesList.slice(0, 2).map((note) => (
+                <div
+                  key={note.id}
+                  className="rounded-[12px] bg-white p-4 space-y-2"
+                >
+                  <div className="flex items-center justify-between text-[10px] text-[#4a515c]">
+                    <span className="font-medium">
+                      {note.device} &middot; {note.role}
+                      {note.verified ? " · Verified" : ""}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#0e1116]">
+                      {note.score}/5
+                    </span>
+                  </div>
+                  <p className="text-[12px] font-medium text-[#0e1116]">
+                    {note.positive}
+                  </p>
+                  <p className="text-[11px] text-[#4a515c]">
+                    Improve: {note.improve}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="rounded-[18px] bg-[#0e1116] p-5 text-white space-y-4">
+            <h2 className="text-[26px] font-semibold leading-[1.2]">
+              Read-only results.
+              <br />
+              You control sharing.
+            </h2>
+
+            {isEmpty || isEarly || isNewRound ? (
+              <>
+                <p className="text-[16px] font-medium leading-[1.35]">
+                  Quotes and the public page unlock at 10 impressions.
+                </p>
+                <p className="text-[11px] text-white/80">
+                  {isEarly
+                    ? "3 more to go"
+                    : isNewRound
+                      ? "Round 02 remains live on your public page"
+                      : "Share your review link to collect the first rating"}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-[16px] font-medium leading-[1.35]">
+                  &ldquo;{project.approvalRate}% of reviewers rated this project
+                  4/5 or higher overall.&rdquo;
+                </p>
+                <p className="text-[11px] text-white/80">
+                  {isModerate ? 15 : 37} of {project.totalImpressions} reviewers
+                  &middot; Round {project.round}
+                </p>
+                <div className="space-y-3 pt-1">
+                  <Button
+                    type="button"
+                    variant="accent"
+                    onClick={() =>
+                      handleCopy(
+                        "mobile-proof-link",
+                        `${
+                          typeof window !== "undefined"
+                            ? window.location.origin
+                            : ""
+                        }/proof/${project.slug}`
+                      )
+                    }
+                    className="h-[46px] w-full"
+                  >
+                    {copiedKey === "mobile-proof-link"
+                      ? "Public link copied"
+                      : "Share public proof"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    asChild
+                    className="h-[44px] w-full bg-white"
+                  >
+                    <Link href={`/proof/${project.slug}`}>
+                      View public results &nearr;
+                    </Link>
+                  </Button>
+                </div>
+              </>
+            )}
+
+            <p className="text-[10px] text-white/80">
+              {isEmpty || isNewRound
+                ? "0 link visits → 0 opened → 0 rated"
+                : isEarly
+                  ? "38 link visits → 22 opened → 7 rated"
+                  : isModerate
+                    ? "64 link visits → 41 opened → 18 rated"
+                    : "168 link visits → 121 opened → 42 rated"}
+            </p>
           </div>
         </div>
+
+        <div className="hidden lg:block">
+          <div className="mb-5 flex items-center">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#4a515c] hover:text-[#0e1116]"
+            >
+              <LeftArrowGlyph className="size-[10px]" />
+              <span>All projects</span>
+            </Link>
+          </div>
+
+          <div className="flex flex-row items-start justify-between gap-5">
+            <div>
+              <h1 className="max-w-[380px] text-[44px] font-semibold leading-[1.12] text-[#0e1116]">
+                {project.name}
+              </h1>
+              <p className="mt-[18px] text-[13px] font-normal text-[#4a515c]">
+                {displaySubtitle}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 pt-2">
+              {showStartRoundButton && (
+                <Button variant="accent" asChild className="h-[44px] w-[192px]">
+                  <Link href={`/projects/${project.id}/round`}>
+                    Start new round
+                  </Link>
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleCopy("share-top", shareReviewUrl)}
+                aria-label="Copy share link"
+                className="h-[44px] px-4"
+              >
+                {copiedKey === "share-top" ? (
+                  <Check className="size-5" />
+                ) : (
+                  <Copy className="size-5" />
+                )}
+              </Button>
+              <Button variant="outline" asChild className="h-[44px] px-4">
+                <Link
+                  href={`/projects/${project.id}/settings`}
+                  aria-label="Project settings"
+                >
+                  <HorizontalSlidersGlyph className="size-5" />
+                </Link>
+              </Button>
+            </div>
+          </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-white px-4 py-3">
           <span className="text-[14px] font-semibold text-[#0e1116]">
@@ -1092,6 +1681,7 @@ function ProjectAnalyticsContent({
           Verified = signed in &middot; One review per project / round; repeats
           update it &middot; Flag suspicious entries to exclude from stats.
         </p>
+        </div>
       </div>
     </WorkspaceShell>
   );

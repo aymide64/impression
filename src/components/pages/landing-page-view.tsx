@@ -320,7 +320,7 @@ export default function LandingPageView() {
                   asChild
                   className="h-[48px] w-full rounded-[10px] md:h-[52px] md:w-[196px]"
                 >
-                  <Link href="/proof/lumen-banking">See example results</Link>
+                  <Link href="/auth">See example results</Link>
                 </Button>
               </div>
 

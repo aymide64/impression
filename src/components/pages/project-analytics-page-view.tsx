@@ -2,7 +2,7 @@
 
 import { Suspense, use, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Copy, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceShell } from "@/components/shared/workspace-shell";
@@ -29,6 +29,7 @@ import {
   buildClaimsForRound,
   formatRoundCode,
   formatRoundLabel,
+  startProjectNewRound,
   toggleFlaggedNoteInStore,
   useProjectStore,
   useStoredProject,
@@ -153,6 +154,7 @@ function ProjectAnalyticsContent({
   const isPreviewNewRound =
     (initialState === "new-round" || stateParam === "new-round") &&
     currentTotal > 0;
+  const hasExplicitRouteState = Boolean(initialState || stateParam);
 
   const defaultState: AnalyticsState =
     initialState ??
@@ -172,6 +174,7 @@ function ProjectAnalyticsContent({
       defaultState={defaultState}
       initialRoundNumber={initialRoundNumber}
       isPreviewNewRound={isPreviewNewRound}
+      hasExplicitRouteState={hasExplicitRouteState}
     />
   );
 }
@@ -181,12 +184,15 @@ function ProjectAnalyticsInner({
   defaultState,
   initialRoundNumber,
   isPreviewNewRound,
+  hasExplicitRouteState,
 }: {
   project: StoredProject;
   defaultState: AnalyticsState;
   initialRoundNumber: number;
   isPreviewNewRound: boolean;
+  hasExplicitRouteState: boolean;
 }) {
+  const router = useRouter();
   const store = useProjectStore();
   const [selectedRoundNumber, setSelectedRoundNumber] =
     useState<number>(initialRoundNumber);
@@ -306,7 +312,9 @@ function ProjectAnalyticsInner({
               storedViewedRound.roundNumber
             ) === activeState
           ? storedViewedRound
-          : isUnreachable && storedViewedRound
+          : isUnreachable &&
+              storedViewedRound &&
+              storedViewedRound.totalImpressions > 0
             ? storedViewedRound
             : getPreviewRoundSnapshot(activeState, selectedRoundNumber);
 
@@ -415,6 +423,15 @@ function ProjectAnalyticsInner({
 
   const showStartRoundButton = !isEmpty && !isNewRound;
 
+  const handleStartNewRound = () => {
+    const nextRoundNumber = startProjectNewRound(project.id);
+    setSelectedRoundNumber(nextRoundNumber);
+    setMobileMenuOpen(false);
+    if (hasExplicitRouteState) {
+      router.push(`/projects/${project.id}/analytics`);
+    }
+  };
+
   const earlyProgressPct = Math.min(100, Math.round((total / 10) * 100));
   const moderateProgressPct = Math.min(
     100,
@@ -516,14 +533,14 @@ function ProjectAnalyticsInner({
                 <span aria-hidden="true">&nearr;</span>
               </Link>
               {showStartRoundButton && (
-                <Link
-                  href={`/projects/${project.id}/round`}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+                <button
+                  type="button"
+                  onClick={handleStartNewRound}
+                  className="flex h-[52px] w-full items-center justify-between text-[15px] font-medium text-[#0e1116] cursor-pointer"
                 >
                   <span>Start new round</span>
                   <span aria-hidden="true">&rarr;</span>
-                </Link>
+                </button>
               )}
             </div>
 
@@ -1129,10 +1146,13 @@ function ProjectAnalyticsInner({
 
             <div className="flex items-center gap-3 pt-2">
               {showStartRoundButton && (
-                <Button variant="accent" asChild className="h-[44px] w-[192px]">
-                  <Link href={`/projects/${project.id}/round`}>
-                    Start new round
-                  </Link>
+                <Button
+                  type="button"
+                  variant="accent"
+                  onClick={handleStartNewRound}
+                  className="h-[44px] w-[192px]"
+                >
+                  Start new round
                 </Button>
               )}
               <Button
@@ -1876,7 +1896,7 @@ function ProjectAnalyticsInner({
                 </div>
               </div>
 
-              {isEarly ? (
+              {isEarly || total < 10 ? (
                 <div className="mt-6 rounded-[12px] bg-[#ebe9e1] p-5">
                   <p className="text-[15px] font-semibold text-[#0e1116]">
                     Numbers you can quote unlock at 10 impressions

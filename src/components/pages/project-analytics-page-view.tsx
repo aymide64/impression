@@ -541,7 +541,7 @@ function ProjectAnalyticsInner({
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>Open live project</span>
-                <span aria-hidden="true">&nearr;</span>
+                <UpRightArrowGlyph className="size-[11px]" />
               </a>
               <Link
                 href={`/proof/${project.slug}`}
@@ -549,7 +549,7 @@ function ProjectAnalyticsInner({
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>View public results</span>
-                <span aria-hidden="true">&nearr;</span>
+                <UpRightArrowGlyph className="size-[11px]" />
               </Link>
             </div>
 
@@ -574,7 +574,7 @@ function ProjectAnalyticsInner({
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>Manage Google account</span>
-                <span aria-hidden="true">&nearr;</span>
+                <UpRightArrowGlyph className="size-[11px]" />
               </Link>
               <Link
                 href="/welcome"
@@ -582,7 +582,7 @@ function ProjectAnalyticsInner({
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>Help &amp; documentation</span>
-                <span aria-hidden="true">&nearr;</span>
+                <UpRightArrowGlyph className="size-[11px]" />
               </Link>
               <Link
                 href="/auth"
@@ -590,7 +590,7 @@ function ProjectAnalyticsInner({
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>Sign out</span>
-                <span aria-hidden="true">&rarr;</span>
+                <RightArrowGlyph className="size-[11px]" />
               </Link>
             </div>
           </div>
@@ -942,8 +942,12 @@ function ProjectAnalyticsInner({
                   choose to publish the new round.
                 </p>
                 <Button variant="outline" asChild className="h-[44px] w-full bg-white">
-                  <Link href={`/proof/${project.slug}`}>
-                    View public results &nearr;
+                  <Link
+                    href={`/proof/${project.slug}`}
+                    className="inline-flex items-center justify-center gap-2"
+                  >
+                    <span>View public results</span>
+                    <UpRightArrowGlyph className="size-[11px]" />
                   </Link>
                 </Button>
               </div>
@@ -1116,8 +1120,12 @@ function ProjectAnalyticsInner({
                     asChild
                     className="h-[44px] w-full bg-white"
                   >
-                    <Link href={`/proof/${project.slug}`}>
-                      View public results &nearr;
+                    <Link
+                      href={`/proof/${project.slug}`}
+                      className="inline-flex items-center justify-center gap-2"
+                    >
+                      <span>View public results</span>
+                      <UpRightArrowGlyph className="size-[11px]" />
                     </Link>
                   </Button>
                 </div>

@@ -12,6 +12,7 @@ import {
   DiamondCenterGlyph,
   FilterBarsGlyph,
   GridMatrixGlyph,
+  RightArrowGlyph,
   TripleBarsGlyph,
   UpRightArrowGlyph,
 } from "@/components/shared/glyphs";
@@ -144,7 +145,7 @@ export default function ProjectsPage() {
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>Manage Google account</span>
-                <span aria-hidden="true">&nearr;</span>
+                <UpRightArrowGlyph className="size-[11px]" />
               </Link>
               <Link
                 href="/welcome"
@@ -152,7 +153,7 @@ export default function ProjectsPage() {
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>Help &amp; documentation</span>
-                <span aria-hidden="true">&nearr;</span>
+                <UpRightArrowGlyph className="size-[11px]" />
               </Link>
               <Link
                 href="/auth"
@@ -160,7 +161,7 @@ export default function ProjectsPage() {
                 className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
               >
                 <span>Sign out</span>
-                <span aria-hidden="true">&rarr;</span>
+                <RightArrowGlyph className="size-[11px]" />
               </Link>
             </div>
           </div>

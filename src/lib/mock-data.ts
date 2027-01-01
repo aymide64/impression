@@ -346,7 +346,7 @@ export const TASKWELL_NOTES: ReviewerNote[] = [
     verified: true,
     score: 3,
     positive: "Adding a task is quick.",
-    improve: "The date picker is hard to reach on a phone.",
+    improve: "The date picker is hard to reach.",
   },
   {
     id: "tw-2",

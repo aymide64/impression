@@ -1,12 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   BarChart3,
   LayoutGrid,
-  Menu,
   Settings,
+  User,
 } from "lucide-react";
+import {
+  RightArrowGlyph,
+  UpRightArrowGlyph,
+} from "@/components/shared/glyphs";
 import { ImpressionLogo } from "@/components/shared/impression-logo";
 import { cn } from "@/lib/utils";
 
@@ -140,6 +145,8 @@ export function WorkspaceShell({
   children,
   mobileHeader,
 }: WorkspaceShellProps) {
+  const [profileOpen, setProfileOpen] = useState(false);
+
   const navItems = [
     {
       key: "projects" as const,
@@ -221,14 +228,78 @@ export function WorkspaceShell({
         {mobileHeader ? (
           mobileHeader
         ) : (
-          <div className="flex h-[74px] items-center justify-between px-6">
-            <ImpressionLogo href="/" compact />
-            <span
-              aria-hidden="true"
-              className="rounded-[8px] p-2 text-[#0e1116]"
-            >
-              <Menu className="size-5" />
-            </span>
+          <div className="relative z-50">
+            <div className="flex h-[74px] items-center justify-between px-6">
+              <ImpressionLogo href="/" compact />
+              <button
+                type="button"
+                aria-expanded={profileOpen}
+                aria-label={
+                  profileOpen ? "Close profile menu" : "Open profile menu"
+                }
+                onClick={() => setProfileOpen((prev) => !prev)}
+                className={cn(
+                  "inline-flex size-[40px] items-center justify-center rounded-full border transition-colors cursor-pointer",
+                  profileOpen
+                    ? "border-[#0e1116] bg-[#0e1116] text-white"
+                    : "border-[#e4e2db] bg-[#e7dffa] text-[#0e1116]"
+                )}
+              >
+                <User className="size-[18px]" />
+              </button>
+            </div>
+
+            {profileOpen && (
+              <>
+                <div
+                  aria-hidden="true"
+                  onClick={() => setProfileOpen(false)}
+                  className="fixed inset-x-0 bottom-0 top-[74px] z-40 bg-[#0e1116]/45"
+                />
+                <div className="absolute inset-x-0 top-[74px] z-50 rounded-b-[20px] bg-[#f5f4f0] px-6 pb-5 pt-1 shadow-lg">
+                  <div className="flex items-center gap-3 rounded-[10px] bg-white p-3">
+                    <span className="flex size-[40px] shrink-0 items-center justify-center rounded-full bg-[#e7dffa] text-[#0e1116]">
+                      <User className="size-[18px]" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold text-[#0e1116]">
+                        Personal workspace
+                      </p>
+                      <p className="text-[12px] text-[#4a515c]">
+                        Connected with Google
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 divide-y divide-[#e4e2db]">
+                    <Link
+                      href="/auth"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+                    >
+                      <span>Manage Google account</span>
+                      <UpRightArrowGlyph className="size-[11px]" />
+                    </Link>
+                    <Link
+                      href="/welcome"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+                    >
+                      <span>Help &amp; documentation</span>
+                      <UpRightArrowGlyph className="size-[11px]" />
+                    </Link>
+                    <Link
+                      href="/auth"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex h-[52px] items-center justify-between text-[15px] font-medium text-[#0e1116]"
+                    >
+                      <span>Sign out</span>
+                      <RightArrowGlyph className="size-[11px]" />
+                    </Link>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         )}
       </header>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandHeader } from "@/components/shared/brand-header";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/components/shared/glyphs";
 import { createNewProject } from "@/lib/project-store";
 import { cn } from "@/lib/utils";
+import type { UrlCheckResult } from "@/app/api/check-url/route";
 
 const PROJECT_TYPES = [
   "Landing Page",
@@ -20,6 +22,21 @@ const PROJECT_TYPES = [
   "Portfolio",
   "Prototype",
 ] as const;
+
+function parseHttpUrl(rawUrl: string): URL | null {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      parsed.hostname.includes(".")
+    ) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function NewProjectPageView({
   initialUnreachable = false,
@@ -35,18 +52,137 @@ export function NewProjectPageView({
   const [projectType, setProjectType] =
     useState<(typeof PROJECT_TYPES)[number]>("Web App");
   const [unreachable, setUnreachable] = useState(initialUnreachable);
+  const [urlCheck, setUrlCheck] = useState<{
+    checkedUrl: string;
+    loading: boolean;
+    result: UrlCheckResult | null;
+  }>({
+    checkedUrl: "",
+    loading: false,
+    result: null,
+  });
 
-  const isUrlValid =
-    url.trim().startsWith("http://") || url.trim().startsWith("https://");
+  const trimmedUrl = url.trim();
+  const isUrlValid = parseHttpUrl(trimmedUrl) !== null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!trimmedUrl) {
+      return;
+    }
+
+    const parsed = parseHttpUrl(trimmedUrl);
+    if (!parsed) {
+      const invalidTimer = setTimeout(() => {
+        setUrlCheck({
+          checkedUrl: trimmedUrl,
+          loading: false,
+          result: {
+            reachable: false,
+            embedsInline: false,
+            previewFound: false,
+          },
+        });
+      }, 450);
+      return () => clearTimeout(invalidTimer);
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setUrlCheck({
+        checkedUrl: trimmedUrl,
+        loading: true,
+        result: null,
+      });
+
+      try {
+        const res = await fetch("/api/check-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: parsed.toString() }),
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("Check failed");
+        const data = (await res.json()) as UrlCheckResult;
+        if (!controller.signal.aborted) {
+          setUrlCheck({
+            checkedUrl: trimmedUrl,
+            loading: false,
+            result: data,
+          });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setUrlCheck({
+            checkedUrl: trimmedUrl,
+            loading: false,
+            result: {
+              reachable: false,
+              embedsInline: false,
+              previewFound: false,
+            },
+          });
+        }
+      }
+    }, 450);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [trimmedUrl]);
+
+  const runLiveUrlCheck = async (targetUrl: string): Promise<UrlCheckResult> => {
+    const parsed = parseHttpUrl(targetUrl);
+    if (!parsed) {
+      return {
+        reachable: false,
+        embedsInline: false,
+        previewFound: false,
+      };
+    }
+
+    try {
+      const res = await fetch("/api/check-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: parsed.toString() }),
+      });
+      if (!res.ok) throw new Error("Check failed");
+      return (await res.json()) as UrlCheckResult;
+    } catch {
+      return {
+        reachable: false,
+        embedsInline: false,
+        previewFound: false,
+      };
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isUrlValid || url.includes("broken") || url.includes("unreachable")) {
       setUnreachable(true);
       return;
     }
+
+    const latestResult =
+      urlCheck.checkedUrl === trimmedUrl && urlCheck.result
+        ? urlCheck.result
+        : await runLiveUrlCheck(trimmedUrl);
+
+    setUrlCheck({
+      checkedUrl: trimmedUrl,
+      loading: false,
+      result: latestResult,
+    });
+
+    if (!latestResult.reachable) {
+      setUnreachable(true);
+      return;
+    }
+
     const created = createNewProject({
-      url,
+      url: trimmedUrl,
       title,
       focus,
       type: projectType,
@@ -117,11 +253,24 @@ export function NewProjectPageView({
               <Button
                 type="button"
                 variant="accent"
-                onClick={() => {
-                  if (isUrlValid && !url.includes("broken") && !url.includes("unreachable")) {
+                onClick={async () => {
+                  if (
+                    isUrlValid &&
+                    !url.includes("broken") &&
+                    !url.includes("unreachable")
+                  ) {
+                    const checked = await runLiveUrlCheck(trimmedUrl);
+                    setUrlCheck({
+                      checkedUrl: trimmedUrl,
+                      loading: false,
+                      result: checked,
+                    });
+                    if (!checked.reachable) {
+                      return;
+                    }
                     setUnreachable(false);
                     const created = createNewProject({
-                      url,
+                      url: trimmedUrl,
                       title,
                       focus,
                       type: projectType,
@@ -239,19 +388,47 @@ export function NewProjectPageView({
                 onChange={(e) => setUrl(e.target.value)}
                 className="mt-2 h-[50px] w-full rounded-[9px] bg-[#f5f4f0] px-4 text-[14px] text-[#0e1116] placeholder:text-[#4a515c]/60 focus:outline-none focus:ring-2 focus:ring-[#0e1116]/30"
               />
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                {["Reachable", "Embeds inline", "Preview found"].map(
-                  (badge) => (
-                    <span
-                      key={badge}
-                      className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#dff3ea] px-2.5 py-1 text-[12px] font-medium leading-[1.35] text-[#0f7b55]"
-                    >
-                      <CheckGlyph className="size-[10px]" />
-                      <span>{badge}</span>
+              {trimmedUrl.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  {urlCheck.checkedUrl === trimmedUrl && urlCheck.loading ? (
+                    <span className="text-[12px] font-medium text-[#4a515c]">
+                      Checking link...
                     </span>
-                  )
-                )}
-              </div>
+                  ) : urlCheck.checkedUrl === trimmedUrl && urlCheck.result ? (
+                    [
+                      {
+                        label: "Reachable",
+                        met: urlCheck.result.reachable,
+                      },
+                      {
+                        label: "Embeds inline",
+                        met: urlCheck.result.embedsInline,
+                      },
+                      {
+                        label: "Preview found",
+                        met: urlCheck.result.previewFound,
+                      },
+                    ].map((badge) => (
+                      <span
+                        key={badge.label}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-[12px] px-2.5 py-1 text-[12px] font-medium leading-[1.35]",
+                          badge.met
+                            ? "bg-[#dff3ea] text-[#0f7b55]"
+                            : "bg-[#fbe7e2] text-[#be3a22]"
+                        )}
+                      >
+                        {badge.met ? (
+                          <CheckGlyph className="size-[10px]" />
+                        ) : (
+                          <X className="size-[11px] stroke-[2]" />
+                        )}
+                        <span>{badge.label}</span>
+                      </span>
+                    ))
+                  ) : null}
+                </div>
+              )}
             </div>
 
             <div>

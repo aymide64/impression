@@ -4,6 +4,9 @@ export interface UrlCheckResult {
   reachable: boolean;
   embedsInline: boolean;
   previewFound: boolean;
+  siteTitle?: string;
+  metaDescription?: string;
+  themeColor?: string;
 }
 
 function isBlockedHostname(hostname: string): boolean {
@@ -56,7 +59,7 @@ function allowsInlineEmbed(headers: Headers): boolean {
     );
     if (frameAncestors) {
       const value = frameAncestors.slice("frame-ancestors".length).trim();
-      if (value !== "*") {
+      if (!value.split(/\s+/).includes("*")) {
         return false;
       }
     }
@@ -65,18 +68,97 @@ function allowsInlineEmbed(headers: Headers): boolean {
   return true;
 }
 
-function hasPreviewMetadata(htmlChunk: string): boolean {
-  const hasOg =
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;|&rsquo;/gi, "'")
+    .replace(/&lsquo;/gi, "'")
+    .replace(/&ndash;/gi, "–")
+    .replace(/&mdash;/gi, "—")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractMetaContent(html: string, names: string[]): string | undefined {
+  for (const attrValue of names) {
+    const escaped = attrValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const forward = new RegExp(
+      `<meta\\b[^>]*?(?:property|name)=["']${escaped}["'][^>]*?content=["']([^"']+)["'][^>]*>`,
+      "i"
+    );
+    const reverse = new RegExp(
+      `<meta\\b[^>]*?content=["']([^"']+)["'][^>]*?(?:property|name)=["']${escaped}["'][^>]*>`,
+      "i"
+    );
+    const match = html.match(forward) ?? html.match(reverse);
+    if (match?.[1]) {
+      const cleaned = decodeHtmlEntities(match[1]);
+      if (cleaned) return cleaned;
+    }
+  }
+  return undefined;
+}
+
+function normalizeHexColor(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  const shortMatch = trimmed.match(/^#([0-9a-fA-F]{3})$/);
+  if (shortMatch) {
+    const [r, g, b] = shortMatch[1].split("");
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  const fullMatch = trimmed.match(/^#([0-9a-fA-F]{6})$/);
+  if (fullMatch) {
+    return `#${fullMatch[1].toLowerCase()}`;
+  }
+  return undefined;
+}
+
+function extractPreviewMetadata(htmlChunk: string): {
+  previewFound: boolean;
+  siteTitle?: string;
+  metaDescription?: string;
+  themeColor?: string;
+} {
+  const ogTitle = extractMetaContent(htmlChunk, ["og:title", "twitter:title"]);
+  const titleMatch = htmlChunk.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const tagTitle = titleMatch?.[1]
+    ? decodeHtmlEntities(titleMatch[1])
+    : undefined;
+  const siteTitle = ogTitle || tagTitle;
+
+  const metaDescription = extractMetaContent(htmlChunk, [
+    "description",
+    "og:description",
+    "twitter:description",
+  ]);
+
+  const metaThemeColor = extractMetaContent(htmlChunk, [
+    "theme-color",
+    "msapplication-TileColor",
+  ]);
+  const cssPrimaryMatch = htmlChunk.match(
+    /--(?:primary|brand|accent)(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,6})\b/i
+  );
+  const themeColor =
+    normalizeHexColor(metaThemeColor) ??
+    normalizeHexColor(cssPrimaryMatch?.[1]);
+
+  const hasPreviewCardTag =
     /<meta\b[^>]*(?:property|name)=["'](?:og:(?:title|description|image)|twitter:(?:title|description|image|card))["'][^>]*>/i.test(
       htmlChunk
     );
-  if (hasOg) return true;
 
-  const hasMetaDescription =
-    /<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["'][^"']+["'])[^>]*>/i.test(
-      htmlChunk
-    );
-  return hasMetaDescription;
+  return {
+    previewFound: Boolean(metaDescription || hasPreviewCardTag),
+    siteTitle,
+    metaDescription,
+    themeColor,
+  };
 }
 
 async function readHeadChunk(response: Response): Promise<string> {
@@ -165,19 +247,25 @@ export async function POST(request: Request) {
 
     const embedsInline = allowsInlineEmbed(response.headers);
     const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
-    let previewFound = false;
 
-    if (contentType.includes("text/html") || contentType.includes("application/xhtml+xml")) {
+    if (
+      contentType.includes("text/html") ||
+      contentType.includes("application/xhtml+xml")
+    ) {
       const headChunk = await readHeadChunk(response);
-      previewFound = hasPreviewMetadata(headChunk);
-    } else {
-      await response.body?.cancel().catch(() => {});
+      const metadata = extractPreviewMetadata(headChunk);
+      return NextResponse.json<UrlCheckResult>({
+        reachable: true,
+        embedsInline,
+        ...metadata,
+      });
     }
 
+    await response.body?.cancel().catch(() => {});
     return NextResponse.json<UrlCheckResult>({
       reachable: true,
       embedsInline,
-      previewFound,
+      previewFound: false,
     });
   } catch {
     return NextResponse.json<UrlCheckResult>({

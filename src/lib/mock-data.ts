@@ -21,6 +21,10 @@ export interface ProjectSummary {
   requireGoogleToSubmit: boolean;
   publicProofEnabled: boolean;
   collectImpressions: boolean;
+  previewColor?: string;
+  previewSiteName?: string;
+  previewTitle?: string;
+  previewDescription?: string;
 }
 
 export interface PillarMetric {
@@ -72,6 +76,10 @@ export const PROJECTS: ProjectSummary[] = [
     requireGoogleToSubmit: false,
     publicProofEnabled: true,
     collectImpressions: true,
+    previewColor: "#067b58",
+    previewSiteName: "lumen",
+    previewTitle: "Banking that keeps up with how you work.",
+    previewDescription: "Your money. A little more in balance.",
   },
   {
     id: "northwind-portfolio",
@@ -94,6 +102,11 @@ export const PROJECTS: ProjectSummary[] = [
     requireGoogleToSubmit: false,
     publicProofEnabled: true,
     collectImpressions: true,
+    previewColor: "#4f46e5",
+    previewSiteName: "northwind.design",
+    previewTitle: "Northwind Portfolio",
+    previewDescription:
+      "Selected product design case studies, design systems, and interactive web work.",
   },
   {
     id: "taskwell-mvp",
@@ -116,6 +129,11 @@ export const PROJECTS: ProjectSummary[] = [
     requireGoogleToSubmit: false,
     publicProofEnabled: false,
     collectImpressions: true,
+    previewColor: "#2563eb",
+    previewSiteName: "taskwell",
+    previewTitle: "Taskwell MVP",
+    previewDescription:
+      "Lightweight task tracking built for small teams. Plan sprints and assign work in seconds.",
   },
   {
     id: "orbit-landing",
@@ -138,6 +156,11 @@ export const PROJECTS: ProjectSummary[] = [
     requireGoogleToSubmit: true,
     publicProofEnabled: true,
     collectImpressions: true,
+    previewColor: "#0f766e",
+    previewSiteName: "orbit-labs",
+    previewTitle: "Orbit Landing Page",
+    previewDescription:
+      "Automated release notes and product changelogs synced directly from your pull requests.",
   },
   {
     id: "fieldnotes-prototype",
@@ -160,6 +183,11 @@ export const PROJECTS: ProjectSummary[] = [
     requireGoogleToSubmit: false,
     publicProofEnabled: false,
     collectImpressions: true,
+    previewColor: "#7c3aed",
+    previewSiteName: "fieldnotes",
+    previewTitle: "Fieldnotes Prototype",
+    previewDescription:
+      "Capture voice memos on the go and organize messy thoughts into structured action items.",
   },
   {
     id: "meridian-dashboard",
@@ -182,6 +210,11 @@ export const PROJECTS: ProjectSummary[] = [
     requireGoogleToSubmit: false,
     publicProofEnabled: false,
     collectImpressions: true,
+    previewColor: "#1d4ed8",
+    previewSiteName: "meridian",
+    previewTitle: "Meridian Dashboard",
+    previewDescription:
+      "Real-time revenue, retention, and cohort analytics in one clean workspace.",
   },
 ];
 

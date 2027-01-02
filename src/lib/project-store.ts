@@ -445,8 +445,20 @@ function ensureClientState(): ProjectStoreState {
     if (raw) {
       const parsed = JSON.parse(raw) as ProjectStoreState;
       if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+        const seededById = new Map(PROJECTS.map((item) => [item.id, item]));
         clientState = {
-          projects: parsed.projects,
+          projects: parsed.projects.map((proj) => {
+            const seeded = seededById.get(proj.id);
+            if (!seeded) return proj;
+            return {
+              ...proj,
+              previewColor: proj.previewColor ?? seeded.previewColor,
+              previewSiteName: proj.previewSiteName ?? seeded.previewSiteName,
+              previewTitle: proj.previewTitle ?? seeded.previewTitle,
+              previewDescription:
+                proj.previewDescription ?? seeded.previewDescription,
+            };
+          }),
           drafts: parsed.drafts ?? {},
           flaggedNoteIds: parsed.flaggedNoteIds ?? {},
           excludedEntries: parsed.excludedEntries ?? {},
@@ -522,6 +534,10 @@ export function createNewProject(input: {
   title: string;
   focus: string;
   type: ProjectSummary["type"];
+  previewColor?: string;
+  previewSiteName?: string;
+  previewTitle?: string;
+  previewDescription?: string;
 }): StoredProject {
   const current = ensureClientState();
   const cleanTitle = input.title.trim() || "Untitled Project";
@@ -588,6 +604,10 @@ export function createNewProject(input: {
     requireGoogleToSubmit: false,
     publicProofEnabled: false,
     collectImpressions: true,
+    previewColor: input.previewColor,
+    previewSiteName: input.previewSiteName ?? domain,
+    previewTitle: input.previewTitle ?? cleanTitle,
+    previewDescription: input.previewDescription,
     currentRoundNumber: 1,
     publishedRoundNumber: 1,
     rounds: { 1: initialRound },

@@ -186,6 +186,9 @@ export function NewProjectPageView({
       title,
       focus,
       type: projectType,
+      previewColor: latestResult.themeColor,
+      previewTitle: latestResult.siteTitle,
+      previewDescription: latestResult.metaDescription,
     });
     router.push(`/projects/${created.id}/ready`);
   };
@@ -274,6 +277,9 @@ export function NewProjectPageView({
                       title,
                       focus,
                       type: projectType,
+                      previewColor: checked.themeColor,
+                      previewTitle: checked.siteTitle,
+                      previewDescription: checked.metaDescription,
                     });
                     router.push(`/projects/${created.id}/ready`);
                   }
